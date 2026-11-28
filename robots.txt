@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /iom/
+Disallow: /stock.html
+Sitemap: https://indirafurnish.com/sitemap.xml
