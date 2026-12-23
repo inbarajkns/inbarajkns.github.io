@@ -11,18 +11,20 @@ const HOUSE = (() => {
 
   // ---------- materials: colour, roughness, texture name, texture size in feet ----------
   const MAT = {
-    wall: { c: '#efe9de', r: .9 }, wallOut: { c: '#ded2ba', r: .95 }, accent: { c: '#c79a6b', r: .9 }, sage: { c: '#aebba0', r: .9 }, clay: { c: '#cf9a7c', r: .9 }, blue: { c: '#a9bcc6', r: .9 }, blueP: { c: '#2f6db0', r: .45, two: 1 }, washStone: { c: '#8e8a86', r: .7, t: 'soft', s: 2 }, redOxide: { c: '#8f3a2a', r: .3 },
+    wall: { c: '#efe9de', r: .9 }, wallOut: { c: '#ded2ba', r: .95 }, accent: { c: '#c79a6b', r: .9 }, sage: { c: '#cfc0ae', r: .9 }, clay: { c: '#cf9a7c', r: .9 }, blue: { c: '#a9bcc6', r: .9 }, blueP: { c: '#2f6db0', r: .45, two: 1 }, washStone: { c: '#8e8a86', r: .7, t: 'soft', s: 2 }, redOxide: { c: '#8f3a2a', r: .3 },
     ceil: { c: '#faf7f0', r: .95 }, skirt: { c: '#8a7a6c', r: .3 },
     tile: { c: '#ffffff', avg: '#8d8073', r: .18, t: 'stone', s: 8, refl: 1 }, sitTile: { c: '#ffffff', avg: '#a9826a', r: .4, t: 'terra', s: 4 },
     bathTile: { c: '#ffffff', avg: '#d8d3c8', r: .3, t: 'marble', s: 4 }, bathFloor: { c: '#ffffff', avg: '#8d877d', r: .5, t: 'anti', s: 2 },
     paver: { c: '#ffffff', avg: '#a89a8a', r: .9, t: 'paver', s: 4 }, grass: { c: '#ffffff', avg: '#5b7a34', r: 1, t: 'grass', s: 8 }, road: { c: '#ffffff', avg: '#55565a', r: 1, t: 'noise', s: 8 }, earth: { c: '#b79c78', r: 1, t: 'soft', s: 10 },
     teak: { c: '#ffffff', avg: '#8a5530', r: .42, t: 'teak', s: 4, grain: 1 }, walnut: { c: '#ffffff', avg: '#5a3a26', r: .45, t: 'walnut', s: 4, grain: 1 }, oak: { c: '#ffffff', avg: '#c39a6c', r: .5, t: 'oak', s: 4, grain: 1 },
     cream: { c: '#efe6d6', r: .35 }, white: { c: '#f6f4ef', r: .3 }, ceramic: { c: '#fbfbf9', r: .08 }, black: { c: '#1c1b1b', r: .35 }, granite: { c: '#2a2827', r: .15, t: 'soft', s: 2 },
-    brass: { c: '#c9973f', r: .25, m: 1 }, beero: { c: '#8fa3ad', r: .32, m: .25 }, steel: { c: '#c4c6c8', r: .28, m: 1 }, iron: { c: '#2b2a2c', r: .5, m: .6 }, mirror: { c: '#e4eaec', r: .32, m: 1 },
+    brass: { c: '#c9973f', r: .25, m: 1 }, beero: { c: '#b3a494', r: .32, m: .2 }, steel: { c: '#c4c6c8', r: .28, m: 1 }, iron: { c: '#2b2a2c', r: .5, m: .6 }, mirror: { c: '#e4eaec', r: .32, m: 1 },
     sofa: { c: '#b9a88f', r: 1, t: 'weave', s: 1 }, sofa2: { c: '#7d6b57', r: 1, t: 'weave', s: 1 }, linen: { c: '#f4efe6', r: 1, t: 'weave', s: 1 }, rust: { c: '#b4532f', r: 1, t: 'weave', s: 1 }, mustard: { c: '#cf9a35', r: 1, t: 'weave', s: 1 }, green: { c: '#54704f', r: 1, t: 'weave', s: 1 }, indigo: { c: '#3d5570', r: 1, t: 'weave', s: 1 },
     curtain: { c: '#e2d2b6', r: 1, t: 'weave', s: 1, two: 1 }, rug: { c: '#ffffff', avg: '#a5674a', r: 1, t: 'rug', own: 1 },
     leaf: { c: '#4f7f3a', r: .6, two: 1 }, leaf2: { c: '#7fa34a', r: .6, two: 1 }, leaf3: { c: '#2f5f38', r: .5, two: 1 }, bark: { c: '#8b7358', r: 1 }, pot: { c: '#b5673f', r: .8 }, potW: { c: '#e8e2d6', r: .6 }, soil: { c: '#4a3626', r: 1 }, wetTile: { c: '#ffffff', avg: '#5d6a70', r: .45, t: 'mosaic', s: 2 }, pebble: { c: '#ddd6c9', r: .8 }, flower: { c: '#e79a1c', r: .8, two: 1 }, flowerR: { c: '#c2263a', r: .8, two: 1 },
     gloss: { c: '#86776d', r: .14 }, quartz: { c: '#f3f0ec', r: .16 }, wallTile: { c: '#e6ddd2', r: .16 }, nero: { c: '#ffffff', avg: '#1d1a19', r: .1, t: 'nero', s: 4 }, travertine: { c: '#ffffff', avg: '#b7a78f', r: .35, t: 'travertine', s: 5 }, rose: { c: '#b87650', r: .22, m: 1 }, led: { c: '#ffd8c4', glow: 1.7 }, wave: { c: '#ffffff', avg: '#ddd2c2', r: .7, t: 'wave', own: 1 }, kalasam: { c: '#ffffff', avg: '#d8c8b8', r: .2, t: 'kalasam', own: 1 },
+    honey: { c: '#ffffff', avg: '#a8703c', r: .3, t: 'honey', s: 4, grain: 1 }, slab: { c: '#ffffff', avg: '#a8703c', r: .16, t: 'slab', own: 1 }, tan: { c: '#b98256', r: .5 }, ash: { c: '#ffffff', avg: '#b39a83', r: .5, t: 'ash', s: 4, grain: 1 }, ivory: { c: '#e3d8c8', r: .4 }, greige: { c: '#8b817a', r: .45 }, slat: { c: '#7d6f65', r: .6 }, slatB: { c: '#4a413b', r: .8 }, bronze: { c: '#8f6c4a', r: .35, m: .8 },
+    rugB: { c: '#ffffff', avg: '#bcae9f', r: 1, t: 'rugb', s: 6 }, quilt: { c: '#d8cbbb', r: 1, t: 'weave', s: 1 }, taupe: { c: '#8b7767', r: 1, t: 'weave', s: 1, two: 1 }, stoneP: { c: '#d8c9b3', r: .3, t: 'soft', s: 2 }, sunburst: { c: '#ffffff', avg: '#cfb999', r: .55, t: 'sunburst', own: 1 }, balaji: { c: '#ffffff', avg: '#8d7a66', r: .4, t: 'balaji', own: 1 }, warm: { c: '#ffdda8', glow: 1.9 },
     glass: { c: '#cfe3e6', r: .05, glass: 1 }, glassDark: { c: '#1d2529', r: .06 }, glow: { c: '#fff3dc', glow: 2.2 }, flame: { c: '#ffb43c', glow: 3 },
     carA: { c: '#f1f1ee', r: .2 }, carB: { c: '#7c1f24', r: .2 }, carC: { c: '#8f979c', r: .22 }, tyre: { c: '#1a1a1b', r: .9 }, upvc: { c: '#f4f5f4', r: .25 }, glassF: { c: '#dfe9ea', r: .15 }, tail: { c: '#a51c1c', r: .3 },
     tv: { c: '#ffffff', avg: '#223344', glow: .55, t: 'tv', own: 1 }, om: { c: '#ffffff', avg: '#a87a3a', r: .4, t: 'om', own: 1 }, kolam: { c: '#ffffff', r: 1, t: 'kolam', own: 1, decal: 1 }, art: { c: '#ffffff', avg: '#c98f5e', r: .8, t: 'art', own: 1 }, sign: { c: '#ffffff', avg: '#c9b28f', r: .8, t: 'sign', own: 1 }
@@ -130,6 +132,43 @@ const HOUSE = (() => {
     blk(-2, 0, 2, 1.7);
   }
 
+  const sprig = (x, y, z, q, n = 16) => { for (let i = 0; i < n; i++) { const d = i * 2.4, u = rnd(.75, 1.3), L = q * rnd(1.1, 1.9), ex = x + Math.cos(d) * Math.cos(u) * L, ey = y + Math.sin(u) * L, ez = z + Math.sin(d) * Math.cos(u) * L; rod('bark', [x, y, z], [ex, ey, ez], .013, 3); for (let k = 3; k < 11; k++) { const t = k / 10; for (const e of [-1, 1]) leafy(k % 3 ? 'leaf' : 'leaf2', x + (ex - x) * t, y + (ey - y) * t, z + (ez - z) * t, .2 * q, .08 * q, d + e * 1.1, .5, .3); } } };
+  const vase = (mat, x, y, z, q) => lathe(mat, x, y, z, [[0, 0], [.22 * q, 0], [.42 * q, .35 * q], [.38 * q, .7 * q], [.16 * q, .95 * q], [.2 * q, 1.08 * q], [.14 * q, 1.08 * q], [.1 * q, .9 * q]], 22);
+  const books = (x, y, z, n, up) => { for (let i = 0; i < n; i++) up ? box(['linen', 'indigo', 'rust', 'cream', 'black'][(i * 3 + n) % 5], x + i * .13, y, z, x + i * .13 + .115, y + .72 + (i % 3) * .09, z + .55) : box(['cream', 'taupe', 'black'][i % 3], x, y + i * .12, z, x + .85 - i * .05, y + i * .12 + .11, z + .6); };
+  function wardrobe4(w, h = H) { // four tall doors: ivory above, fluted band, light wood below
+    const d = 2, p = w / 4; box('ash', -w / 2, .2, 0, w / 2, h, d - .09); box('slatB', -w / 2, 0, 0, w / 2, .2, d - .2);
+    for (let i = 0; i < 4; i++) { const x0 = -w / 2 + i * p + .015, x1 = x0 + p - .03; box('ash', x0, .22, d - .09, x1, 2.95, d); box('ivory', x0, 3.42, d - .09, x1, h - .04, d); box('ash', x0, 2.97, d - .09, x1, 3.4, d - .04); const n = 15; for (let k = 0; k < n; k++) box('ash', x0 + (k + .18) * (x1 - x0) / n, 2.97, d - .04, x0 + (k + .8) * (x1 - x0) / n, 3.4, d + .005); }
+    for (const c of [-p, p]) for (const e of [-1, 1]) box('bronze', c + e * .065 - .04, 3.42, d, c + e * .065 + .04, 4.5, d + .07);
+    blk(-w / 2, 0, w / 2, d);
+  }
+  function dressUnit() { // fills the 4 ft wall between the wardrobes: slats, half-moon lit mirror, ledge with drawers, lit glass tower
+    box('slatB', -2.02, 0, 0, .84, H, .05); for (let i = 0; i < 14; i++) { const x = -2 + i * .203, k = Math.min(Math.abs(.48 - x), Math.abs(.48 - x - .135)) / 2.14, q = x < .48 && k < 1 ? 2.5 * Math.sqrt(1 - k * k) - .3 : 0; if (q > .1) { box('slat', x, 0, .05, x + .135, 4.85 - q, .17); box('slat', x, 4.85 + q, .05, x + .135, H, .17); } else box('slat', x, 0, .05, x + .135, H, .17); }
+    const moon = (mat, gx, gy, x1, z) => { const g = new THREE.CircleGeometry(1, 56, PI / 2, PI); g.scale(gx, gy, 1); g.translate(x1, 4.85, z); add(mat, g); };
+    moon('warm', 2.25, 2.62, .5, .19); moon('mirror', 2.14, 2.5, .48, .24);
+    box('warm', .66, 0, .05, .78, H, .2); box('warm', -.9, .02, .17, .66, .07, .24);
+    box('greige', .84, 0, 0, .96, H, 1.5); box('greige', 1.94, 0, 0, 2.02, H, 1.5); box('greige', .96, 0, 0, 1.94, .35, 1.45); box('ivory', .96, .35, 0, 1.94, H, .06);
+    for (let i = 1; i <= 7; i++) box('black', .96, .35 + i * 1.5, .06, 1.94, .39 + i * 1.5, 1.36); box('warm', 1.72, .4, .07, 1.78, H - .1, .12);
+    for (const [x0, x1] of [[.96, 1.05], [1.85, 1.94]]) box('black', x0, .35, 1.38, x1, H, 1.48); for (const y of [.35, 10.87]) box('black', .96, y, 1.38, 1.94, y + .13, 1.48); box('glass', 1.05, .48, 1.42, 1.85, 10.87, 1.44); box('black', 1, 4.2, 1.48, 1.05, 6, 1.58);
+    vase('ceramic', 1.35, .37, .7, .6); books(1.08, 1.9, .5, 3, 0); vase('rose', 1.35, 3.4, .7, .7); books(1.08, 4.9, .4, 5, 1); vase('black', 1.35, 6.4, .7, .65); lathe('brass', 1.4, 7.9, .7, [[0, 0], [.2, 0], [.3, .25], [.27, .25], [0, .05]]);
+    box('greige', -2.02, 2.42, .17, .84, 3.08, 1.55); for (const [x0, x1] of [[-1.98, -.61], [-.57, .82]]) { box('greige', x0, 2.46, 1.55, x1, 3, 1.6); box('black', (x0 + x1) / 2 - .35, 2.93, 1.6, (x0 + x1) / 2 + .35, 3, 1.66); }
+    box('greige', -2.02, 0, .17, -.9, 2.38, 1.5); for (let i = 0; i < 3; i++) { box('greige', -1.99, .22 + i * .72, 1.5, -.93, .9 + i * .72, 1.55); box('black', -1.75, .83 + i * .72, 1.55, -1.15, .9 + i * .72, 1.61); }
+    vase('stoneP', -1.7, 3.08, .8, .42); sprig(-1.7, 3.48, .8, .42, 9); for (const [x, m, h] of [[.3, 'rose', .36], [.55, 'glassF', .5], [.08, 'ivory', .28]]) cyl(m, x, 3.08, .85, 3.08 + h, .085, .085, 14);
+    blk(-2.02, 0, 2.02, 1.6);
+  }
+  function bedSoft(w, l) { // upholstered cream bed with quilt and taupe throw
+    const h = w / 2; for (let i = 0; i < 9; i++) rbox('quilt', -h - .35 + i * (w + .7) / 9 + .01, .3, 0, -h - .35 + (i + 1) * (w + .7) / 9 - .01, 4.1, .42, .12); rbox('quilt', -h - .15, .25, .35, h + .15, 1.15, l + .2, .14); box('black', -h, 0, .5, h, .25, l);
+    rbox('linen', -h + .04, 1, .4, h - .04, 1.8, l + .02, .2); rbox('quilt', -h - .05, 1.05, 2.5, h + .05, 1.93, l + .1, .2); for (let i = 0; i < 5; i++) rbox('taupe', -h - .1, 1.12 + (i % 2) * .02, 4.35 + i * .27, h + .1, 1.98 + (i % 2) * .03, 4.66 + i * .27, .1);
+    for (const e of [-1, 1]) { tilt(e * h * .5, 1.8, .6, -.5, 0, 0, () => rbox('linen', -1.2, -.05, 0, 1.2, 1.35, .45, .22)); tilt(e * h * .48, 1.8, 1.15, -.55, 0, 0, () => rbox('taupe', -.85, 0, 0, .85, 1.05, .38, .18));
+      at(e * (h + 1.25), .1, 0, () => { box('ash', -.78, .2, 0, .78, 1.75, 1.3); box('ivory', -.72, .28, 1.28, .72, .96, 1.34); box('ivory', -.72, 1.02, 1.28, .72, 1.68, 1.34); lathe('bronze', 0, 1.75, .65, [[0, 0], [.28, 0], [.28, .06], [.05, .1], [.05, .75]]); lathe('linen', 0, 2.4, .65, [[.42, 0], [.32, .7]]); }); }
+    tilt(0, 1.8, 1.55, -.55, 0, 0, () => rbox('quilt', -.75, 0, 0, .75, .7, .32, .15)); blk(-h - 2, 0, h + 2, 1.4); blk(-h, 0, h, l + .2);
+  }
+  function ganesha(q) { const b = (x, y, z, R, sy = 1) => ball('brass', x * q, y * q, z * q, R * q, sy, 14), c = (p, e, R) => rod('brass', p.map(v => v * q), e.map(v => v * q), R * q, 8); // seated, on a two-step base
+    box('brass', -.62 * q, 0, -.4 * q, .62 * q, .12 * q, .45 * q); box('brass', -.54 * q, .12 * q, -.34 * q, .54 * q, .22 * q, .38 * q); for (let i = 0; i < 9; i++) b(-.48 + i * .12, .24, .3, .07, .7);
+    b(0, .58, 0, .31, .95); b(0, .8, -.02, .22); for (const e of [-1, 1]) { c([e * .12, .34, .05], [e * .46, .32, .2], .1); c([e * .46, .32, .2], [e * .08, .28, .32], .085); c([e * .24, .82, 0], [e * .42, .62, .12], .065); c([e * .42, .62, .12], [e * .36, .74, .3], .055); c([e * .24, .86, -.05], [e * .46, .98, -.05], .055); c([e * .46, .98, -.05], [e * .44, 1.18, 0], .045); b(e * .44, 1.22, 0, .07); at(e * .24 * q, .02 * q, e * .5, () => { const g = new THREE.SphereGeometry(.17 * q, 14, 10); g.scale(1, 1.15, .25); g.translate(0, 1.08 * q, 0); add('brass', g); }); }
+    b(0, 1.08, .04, .2, 1.05); let p = [0, 1.04, .2]; for (const e of [[.01, .92, .29], [.02, .78, .33], [.06, .66, .33], [.14, .6, .32], [.2, .64, .32]]) { c(p, e, .07 - (1.04 - e[1]) * .05); p = e; } for (const e of [-1, 1]) c([e * .09, .95, .2], [e * .14, .88, .32], .022);
+    lathe('brass', 0, 1.22 * q, .02 * q, [[.2 * q, 0], [.22 * q, .06 * q], [.17 * q, .1 * q], [.16 * q, .2 * q], [.1 * q, .3 * q], [.09 * q, .36 * q], [.03 * q, .46 * q], [0, .52 * q]], 18); const hl = new THREE.TorusGeometry(.42 * q, .028 * q, 6, 32); hl.translate(0, 1.05 * q, -.2 * q); add('brass', hl);
+  }
+
   // ---------- furniture (each faces local +z, back at z = 0, centred on x) ----------
   function sofa(n, mat = 'sofa') {
     const w = n * 2.2, h = w / 2; rbox(mat, -h - .5, .25, 0, h + .5, 1.1, 2.9, .12); rbox(mat, -h - .5, .9, 0, h + .5, 2.75, .65, .2);
@@ -149,7 +188,12 @@ const HOUSE = (() => {
     for (let i = 0; i < n; i++) { const a = -w / 2 + w * i / n + .02, b = -w / 2 + w * (i + 1) / n - .02; box(i === mirrorAt ? 'mirror' : (h > 6 ? 'cream' : mat), a, .27, d - .08, b, h > 6 ? 6.7 : h - .02, d); if (h > 6) box(mat, a, 6.74, d - .08, b, h - .02, d); const e = i % 2 ? a + .1 : b - .16; box('brass', e, h > 6 ? 3 : h * .4, d, e + .06, h > 6 ? 4.2 : h * .7, d + .08); }
     blk(-w / 2, 0, w / 2, d);
   }
-  const chair = () => { rbox('sofa2', -.8, 1.4, .2, .8, 1.72, 1.8, .12); for (const x of [-.72, .72]) { box('teak', x - .07, 0, .12, x + .07, 3.4, .26); box('teak', x - .07, 0, 1.62, x + .07, 1.45, 1.76); } box('teak', -.78, 1.25, .12, .78, 1.42, 1.76); rbox('sofa2', -.68, 1.95, .1, .68, 3.35, .3, .09); box('teak', -.79, 3.3, .1, .79, 3.48, .28); };
+  const chair = () => { // curved wooden back, tan leather seat
+    rbox('tan', -.8, 1.4, .28, .8, 1.62, 1.85, .1); rbox('teak', -.76, 1.28, .32, .76, 1.42, 1.8, .06); for (const e of [-1, 1]) { rod('teak', [e * .66, 1.4, 1.62], [e * .8, 0, 1.78], .062, 7); rod('teak', [e * .74, 2.45, .5], [e * .82, 0, .22], .066, 7); }
+    const n = 18, R = .84, Z = .98, w = .045, p = [], q = [], A = i => (i / n - .5) * PI * 1.12, lo = i => 2.4 - .1 * Math.sin(PI * i / n), hi = i => 2.56 + .44 * Math.pow(Math.sin(PI * i / n), .8), P3 = (i, r, y) => [Math.sin(A(i)) * r, y, Z - Math.cos(A(i)) * r], N3 = (i, k) => [Math.sin(A(i)) * k, 0, -Math.cos(A(i)) * k];
+    const quad = (a, b, c, d, na, nb, nc, nd) => { p.push(...a, ...b, ...c, ...a, ...c, ...d); q.push(...na, ...nb, ...nc, ...na, ...nc, ...nd); }, U3 = [0, 1, 0], D3 = [0, -1, 0];
+    for (let i = 0; i < n; i++) { const k = i + 1, o = R + w, m = R - w, a = N3(i, 1), b = N3(k, 1), c = N3(i, -1), d = N3(k, -1); quad(P3(i, o, lo(i)), P3(i, o, hi(i)), P3(k, o, hi(k)), P3(k, o, lo(k)), a, a, b, b); quad(P3(k, m, lo(k)), P3(k, m, hi(k)), P3(i, m, hi(i)), P3(i, m, lo(i)), d, d, c, c); quad(P3(i, m, hi(i)), P3(k, m, hi(k)), P3(k, o, hi(k)), P3(i, o, hi(i)), U3, U3, U3, U3); quad(P3(i, o, lo(i)), P3(k, o, lo(k)), P3(k, m, lo(k)), P3(i, m, lo(i)), D3, D3, D3, D3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(q), 3)); add('teak', g); };
   function wc() { lathe('ceramic', 0, 0, 1.2, [[0, 0], [.42, 0], [.38, .5], [.62, 1.1], [.68, 1.3], [.55, 1.34], [.4, 1.2], [0, .8]]); const g = new THREE.CylinderGeometry(.7, .7, .09, 24); g.scale(1, 1, 1.15); g.translate(0, 1.4, 1.2); add('ceramic', g); rbox('ceramic', -.6, .3, 0, .6, 1.4, .7, .1); rbox('ceramic', -.62, 1.4, .02, .62, 2.7, .55, .08); cyl('steel', 0, 2.68, .28, 2.74, .1); rod('steel', [.9, 1.9, .05], [.9, 1.3, .15], .04); blk(-.7, 0, .7, 1.95); }
   function vanity(w) { const h = w / 2; box('walnut', -h, 1.1, 0, h, 2.6, 1.6); box('granite', -h - .05, 2.6, 0, h + .05, 2.72, 1.7); lathe('ceramic', 0, 2.72, .85, [[0, 0], [.5, 0], [.68, .42], [.62, .42], [.35, .1], [0, .1]], 24); rod('steel', [0, 2.72, .12], [0, 3.5, .12], .05); rod('steel', [0, 3.48, .12], [0, 3.42, .6], .04); box('brass', -h + .08, 3.9, 0, h - .08, 6.6, .06); box('mirror', -h + .14, 3.96, .05, h - .14, 6.54, .08); box('glow', -h + .2, 6.75, .02, h - .2, 6.85, .16); blk(-h, 0, h, 1.7); }
   function shower() { rod('steel', [0, 3.2, .1], [0, 7, .1], .04); rod('steel', [0, 7, .1], [0, 7, 1.2], .04); cyl('steel', 0, 6.86, 1.2, 6.94, .42, .42, 20); box('steel', -.3, 3.4, 0, .3, 3.6, .18); }
@@ -260,7 +304,7 @@ const HOUSE = (() => {
   box('teak', 34.35, 7.6, 17.3, 35.42, 8.05, 21.2); box('brass', 35.42, 7.7, 17.6, 35.45, 7.95, 20.9);
   door('x', 8.3, 11.3, 39.25, 40, 1, -1, 'walnut'); door('x', 9.15, 11.65, 13.1, 13.85, 1, -1, 'walnut'); door('x', 4.1, 6.65, 52, 52.75, 1, -1, 'walnut'); door('z', 53.2, 56.2, 11.75, 12.5, 0, -1, 'walnut'); door('x', 20, 23, 58, 58.75, 1, 1, 'walnut'); door('z', 62, 64.5, 23.5, 24.25, 1, -1, 'walnut'); door('z', 1.05, 3.55, 4.87, 5.25, 0, 1, 'walnut');
   // pooja double door, back double door
-  for (const [a, b, w0, w1, m, h] of [[35.5, 38.75, 17.75, 18.1, 'teak', 7.3], [48.5, 51.8, 38.1, 38.85, 'teak', 7]]) { const f = .18; box(m, w0 - .06, 0, a, w1 + .06, h, a + f); box(m, w0 - .06, 0, b - f, w1 + .06, h, b); box(m, w0 - .06, h - f, a, w1 + .06, h, b); const L = (b - a) / 2 - f, s = m === 'teak' && w0 < 20 ? [w1 + .06, w1 + .06 + L] : [w0 - .06 - L, w0 - .06]; for (const z of [a + f, b - f - .12]) { box(m, s[0], .04, z, s[1], h - .2, z + .12); for (let y = 1; y < h - 1; y += 1.1) ball('brass', (s[0] + s[1]) / 2, y, z + (z < (a + b) / 2 ? .14 : 0), .07); } }
+  for (const [a, b, w0, w1, m, h] of [[35.5, 38.75, 17.75, 18.1, 'teak', 7.3], [48.5, 51.8, 38.1, 38.85, 'teak', 7]]) { const f = .18; box(m, w0 - .06, 0, a, w1 + .06, h, a + f); box(m, w0 - .06, 0, b - f, w1 + .06, h, b); box(m, w0 - .06, h - f, a, w1 + .06, h, b); const L = (b - a) / 2 - f, s = m === 'teak' && w0 < 20 ? [w1 + .06, w1 + .06 + L] : [w0 - .06 - L, w0 - .06]; for (const z of [a + f, b - f - .12]) { if (w0 < 20) { box('glassF', s[0], .04, z + .03, s[1], h - .2, z + .09); for (const [p, q, y0, y1] of [[s[0], s[0] + .14, .04, h - .2], [s[1] - .14, s[1], .04, h - .2], [s[0], s[1], .04, .5], [s[0], s[1], 3, 3.5], [s[0], s[1], h - .4, h - .2]]) box(m, p, y0, z, q, y1, z + .12); } else box(m, s[0], .04, z, s[1], h - .2, z + .12); if (w0 > 20) for (let y = 1; y < h - 1; y += 1.1) ball('brass', (s[0] + s[1]) / 2, y, z + (z < (a + b) / 2 ? .14 : 0), .07); } }
   // mango-leaf thoranam over the main door
   for (let i = 0; i < 13; i++) { const z = 17.7 + i * .26; leafy('leaf', 35.5, 7.62, z, .75, .26, 0, -1.45, .1); ball('flower', 35.52, 7.62, z + .13, .08, 1, 6); }
 
@@ -316,10 +360,14 @@ const HOUSE = (() => {
   // ================= HALL: 3+3+3 sofas, teapoy, TV =================
   at(20.3, 19.6, 0, () => sofa(3)); at(13, 27.2, PI / 2, () => sofa(3)); at(28.2, 27.2, -PI / 2, () => sofa(3));
   flat('rug', 15.4, 22.6, 25.8, 31.2, .02);
-  at(20.5, 27.1, 0, () => { rbox('walnut', -2.2, 1.15, -1.2, 2.2, 1.35, 1.2, .08); box('walnut', -2, .35, -1, 2, .47, 1); for (const x of [-2, 2]) for (const z of [-1, 1]) cyl('brass', x, 0, z, 1.2, .07); lathe('brass', .9, 1.35, 0, [[0, 0], [.35, 0], [.6, .22], [.55, .24], [.3, .06], [0, .06]]); for (let i = 0; i < 6; i++) ball(i % 2 ? 'flower' : 'flowerR', .9 + Math.cos(i) * .28, 1.52, Math.sin(i) * .28, .13, .7, 7); box('cream', -1.4, 1.35, -.5, -.4, 1.48, .3); box('indigo', -1.3, 1.48, -.4, -.45, 1.57, .25); blk(-2.2, -1.2, 2.2, 1.2); });
-  at(20.5, 34.2, PI, () => { // TV unit
-    box('walnut', -5.6, 0, 0, 5.6, 9, .12); for (let x = -5.5; x < -3.35; x += .24) box('teak', x, .1, .12, x + .13, 8.9, .22); for (let x = 3.4; x < 5.5; x += .24) box('teak', x, .1, .12, x + .13, 8.9, .22); box('cream', -3.2, 2, .12, 3.2, 8.4, .2); box('oak', -5, .55, .1, 5, 1.75, 1.6); for (let i = 0; i < 4; i++) { box('cream', -4.94 + i * 2.5, .6, 1.6, -2.56 + i * 2.5, 1.7, 1.64); } box('black', -2.55, 3.1, .2, 2.55, 6.05, .34); pic('tv', 0, 4.575, .345, 4.96, 2.8); box('glow', -3.2, 8.4, .1, 3.2, 8.48, .2); box('black', -1.6, 1.75, .7, 1.6, 2, 1.1); lampBrass(-4.2, 1.75, .85, .6); pot(4.3, 1.75, .85, .35, .6, 'potW'); plant('snake', 4.3, 2.25, .85, .55); blk(-5.6, 0, 5.6, 1.7);
-  });
+  at(20.5, 27.1, 0, () => { cyl('walnut', 0, 1.15, 0, 1.36, 2.05, 2.05, 40); cyl('walnut', 0, .04, 0, 1.15, 1.25, 1.25, 36); books(-1.3, 1.36, -.6, 2, 0); lathe('brass', .55, 1.36, .35, [[0, 0], [.3, 0], [.46, .22], [.42, .24], [.24, .06], [0, .06]]); for (let i = 0; i < 6; i++) ball(i % 2 ? 'flower' : 'flowerR', .55 + Math.cos(i) * .22, 1.53, .35 + Math.sin(i) * .22, .12, .7, 7); vase('ceramic', .5, 1.36, -.75, .4); blk(-1.9, -1.9, 1.9, 1.9); });
+  at(21.3, 34.2, PI, () => { // TV unit: long walnut base, cream panel, lit shelves on both sides
+    box('ivory', -4.75, 1.5, 0, 4.75, 9.1, .14); box('walnut', -7, 9.1, 0, 7, 9.4, .5); box('black', -6.9, 0, 0, 6.9, .22, 1.5); box('walnut', -7, .22, 0, 7, 1.5, 1.66); for (let i = 0; i < 8; i++) box('walnut', -6.98 + i * 1.75, .26, 1.66, -5.27 + i * 1.75, 1.42, 1.71); box('walnut', -7.03, 1.44, 0, 7.03, 1.54, 1.74);
+    for (const e of [-1, 1]) at(e * 5.87, 0, 0, () => { box('ivory', -1, 1.54, 0, 1, 9.1, .06); for (const x of [-1.13, .98]) box('walnut', x, 1.54, 0, x + .15, 9.1, 1.15); for (let i = 1; i < 4; i++) box('walnut', -1, 1.54 + i * 1.89 - .07, 0, 1, 1.54 + i * 1.89 + .07, 1.12); for (let i = 1; i <= 4; i++) box('warm', -.95, 1.54 + i * 1.89 - .12, .08, .95, 1.54 + i * 1.89 - .075, .14); });
+    const S = i => 1.54 + i * 1.89 + (i ? .07 : 0); vase('ceramic', -5.9, S(0), .6, .85); books(-6.5, S(1), .3, 3, 0); ball('black', -5.5, S(1) + .3, .6, .3, .95, 16); vase('black', -5.9, S(2), .6, 1.05); books(-6.6, S(3), .3, 6, 1);
+    books(5.2, S(0), .3, 6, 1); vase('bronze', 6.4, S(0), .6, .65); books(5.4, S(1), .3, 3, 0); books(5.15, S(2), .3, 5, 1); lathe('brass', 6.4, S(2), .6, [[0, 0], [.2, 0], [.36, .3], [.32, .3], [0, .06]]); vase('black', 5.8, S(3), .6, .75); sprig(5.8, S(3) + .75, .6, .5, 9);
+    box('black', -3.05, 3.05, .14, 3.05, 6.55, .28); pic('tv', 0, 4.8, .285, 5.94, 3.34); vase('ceramic', -4.05, 1.54, .85, 1.15); sprig(-4.05, 2.7, .85, 1, 14); vase('stoneP', 4, 1.54, .85, .7); box('black', -1.6, 1.54, .7, 1.6, 1.78, 1.05); blk(-7, 0, 7, 1.8); });
+  lights.push([18.4, 8.8, 32.7, 2.2], [21.3, 8.8, 32.7, 2.2], [24.2, 8.8, 32.7, 2.2]);
   curtain('x', 13.4, 17.45, 17.25, 1, .3, 8); curtain('x', 24.5, 28.5, 17.25, 1, .3, 8); curtain('z', 25.7, 33.7, 34.5, -1, .3, 8);
   at(20.9, 17.3, 0, () => frame(3.4, 2.2, 4.4)); pot(14.6, 0, 19, .7, 1.4, 'potW'); plant('snake', 14.6, 1.2, 19, .85); blk(13.9, 18.3, 15.3, 19.7); pot(13.6, 0, 33, .6, 1.2); plant('snake', 13.6, 1, 33, .9);
   { // west wall: flowing relief on the left, wood, black gloss and brass lines on the right
@@ -338,15 +386,27 @@ const HOUSE = (() => {
 
   roof = 0;
   // ================= DINING: 10 seats =================
-  at(28.4, 43.6, PI / 2, () => { rbox('walnut', -1.8, 2.3, -4.35, 1.8, 2.5, 4.35, .07); for (const z of [-3, 3]) { box('walnut', -1, 0, z - .2, 1, .2, z + .2); box('walnut', -.3, .2, z - .2, .3, 2.3, z + .2); } box('walnut', -.1, 1, -3, .1, 1.3, 3); rbox('rust', -.5, 2.5, -3.2, .5, 2.52, 3.2, .01); lathe('brass', 0, 2.52, 0, [[0, 0], [.4, 0], [.75, .3], [.7, .32], [.35, .08], [0, .08]]); for (let i = 0; i < 7; i++) ball(i % 3 ? 'flower' : 'leaf2', Math.cos(i * 2.4) * .3, 2.8, Math.sin(i * 2.4) * .3, .2, 1, 8);
-    for (let i = 0; i < 4; i++) for (const s of [-1, 1]) at(s * 2.75, -3.05 + i * 2.03, -s * PI / 2, chair); at(0, -5.75, 0, chair); at(0, 5.75, PI, chair); const pl = (x, z) => lathe('ceramic', x, 2.5, z, [[0, .02], [.3, .02], [.48, .08], [.46, .1], [.28, .05], [0, .05]], 18); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) pl(s * 1.2, -3.05 + i * 2.03); pl(0, -3.75); pl(0, 3.75); blk(-2.7, -5.6, 2.7, 5.6);
-    for (const z of [-2.6, 0, 2.6]) { rod('iron', [0, 7, z], [0, 11, z], .015, 4); lathe('brass', 0, 6.4, z, [[.5, 0], [.42, .3], [.12, .6], [.06, .7]]); ball('glow', 0, 6.5, z, .16, 1, 10); } });
+  at(28.4, 43.6, PI / 2, () => { flat('rugB', -4.1, -6.7, 4.1, 6.7, .02);
+    box('honey', -1.85, 2.24, -4.4, 1.85, 2.5, 4.4); flat('slab', -1.85, -4.4, 1.85, 4.4, 2.504); for (const z of [-3.1, 3.1]) { for (const x of [-1.35, 1.35]) box('black', x - .16, .03, z - .2, x + .16, 2.24, z + .2); box('black', -1.35, .03, z - .2, 1.35, .25, z + .2); }
+    box('black', -.55, 2.505, -.75, .55, 2.57, .75); vase('pot', 0, 2.57, -.25, .8); vase('black', 0, 2.57, -.25, .82); sprig(0, 3.4, -.25, .95, 22); vase('stoneP', .15, 2.57, .45, .42); vase('bronze', -.25, 2.57, .5, .34);
+    for (let i = 0; i < 4; i++) for (const s of [-1, 1]) at(s * 2.75, -3.05 + i * 2.03, -s * PI / 2, chair); at(0, -5.75, 0, chair); at(0, 5.75, PI, chair); blk(-2.7, -5.6, 2.7, 5.6);
+    box('black', -.17, 6.75, -3.3, .17, 7.05, 3.3); box('warm', -.12, 6.735, -3.2, .12, 6.75, 3.2); for (const z of [-2.8, 0, 2.8]) rod('black', [0, 7.05, z], [0, 11, z], .014, 4); });
+  lights.push([26, 6.6, 43.6, 6], [30.8, 6.6, 43.6, 6]);
   curtain('z', 35.6, 41.6, 38.1, -1, .3, 7.9); at(24.5, 35.02, 0, () => frame(3.6, 2.4, 4.2)); at(38.08, 45.1, -PI / 2, washUnit); lights.push([36.6, 8.4, 45.1, 9]);
   for (const [x, z] of [[21.5, 38], [33.5, 38], [21.5, 45.5], [33.5, 47], [27.3, 41], [27.3, 47.5]]) light(x, z, 24); light(18.5, 55.4, 20); light(14.5, 41.7, 9, 8.2, 0);
 
   // ================= POOJA =================
-  at(12.52, 37.12, PI / 2, () => { box('teak', -2.05, 0, 0, 2.05, 8.2, .1); for (let i = 0; i < 3; i++) box('cream', -2.05, 0, .1, 2.05, 2.4 - i * .55, 1.2 + i * .45); pic('om', 0, 4.9, .115, 2.3, 2.3); lampBrass(-1.45, 1.3, 1.85, .95); lampBrass(1.45, 1.3, 1.85, .95); for (const x of [-1.9, 1.9]) cyl('teak', x, 0, 2.2, 8.2, .11); box('teak', -2.05, 7.4, .1, 2.05, 7.7, .4); for (let i = 0; i < 26; i++) { const t = i / 25 * 2 - 1; ball(i % 4 ? 'flower' : 'flowerR', t * 1.6, 6.75 - (1 - t * t) * .75, .35, .1, 1, 6); } lathe('brass', 0, 2.4, .7, [[0, 0], [.4, 0], [.55, .1], [0, .08]]); for (let i = 0; i < 6; i++) ball('flowerR', Math.cos(i) * .25, 2.55, .7 + Math.sin(i) * .25, .1, .8, 6); lathe('brass', .8, 2.4, .7, [[0, 0], [.2, 0], [.26, .2], [.14, .36], [.18, .45]]); blk(-2.05, 0, 2.05, 2.1); });
-  light(16, 37.1, 11);
+  at(12.52, 37.12, PI / 2, () => { // sunburst wall, lit round panel, Pillaiyar on a stone top, drawers below
+    pic('sunburst', 0, 4.5, .02, 4.24, 9); box('ivory', -2.1, 0, .03, 2.1, 1.8, 1.85); for (const [x0, x1] of [[-2.07, -.02], [.02, 2.07]]) box('ivory', x0, .72, 1.85, x1, 1.68, 1.9); box('stoneP', -2.12, 1.8, .03, 2.12, 2.25, 2.02);
+    const disc = (m, R, z) => { const g = new THREE.CircleGeometry(R, 56); g.translate(0, 4.95, z); add(m, g); }; disc('warm', 1.2, .06); disc('balaji', 1.12, .16);
+    for (const [x0, y0, x1, y1] of [[-1, 6.72, 1, 6.82], [-1, 7.27, 1, 7.37], [-1, 6.72, -.9, 7.37], [.9, 6.72, 1, 7.37]]) box('teak', x0, y0, .02, x1, y1, .16); box('glow', -.9, 6.82, .03, .9, 7.27, .06);
+    tilt(0, 2.25, 1, 0, 0, 0, () => ganesha(.98)); lampBrass(-1.55, 2.25, 1.05, 1.05); lampBrass(1.55, 2.25, 1.05, 1.05); for (let i = 0; i < 13; i++) ball(i % 3 ? 'flower' : 'flowerR', (i / 12 - .5) * 1.9, 2.31, 1.72 + Math.cos((i / 12 - .5) * 3) * .1, .075, .8, 6);
+    for (const x of [-1.6, 1.6]) { rod('brass', [x, 6.35, 1.3], [x, 8.9, 1.3], .014, 5); lathe('brass', x, 5.85, 1.3, [[.27, 0], [.24, .06], [.17, .2], [.15, .4], [.06, .52], [0, .54]], 18); ball('brass', x, 5.83, 1.3, .06, 1, 8); }
+    box('teak', 2.05, 0, 0, 2.1, 9, 5.2); // wood side on the right; ribbed glass look with a carved band on the left
+    box('ivory', -2.1, 0, .03, -2.08, 9, 5.2); for (let i = 0; i < 34; i++) cyl('glassF', -2.07, 0, 2.06 + i * .093, 9, .045, .045, 6); box('teak', -2.1, 3.1, 2.03, -1.99, 3.9, 5.2); for (let i = 0; i < 5; i++) for (const [dy, dz] of [[.09, 0], [-.09, 0], [0, .09], [0, -.09]]) { const g = new THREE.CircleGeometry(.1, 12); g.rotateY(PI / 2); g.translate(-1.985, 3.5 + dy, 2.4 + i * .6 + dz); add('ivory', g); }
+    roof = 1; box('walnut', -2.12, 9.08, 0, 2.12, 9.14, 5.22); for (let i = 0; i < 22; i++) box('teak', -2.12, 8.96, .04 + i * .237, 2.12, 9.08, .2 + i * .237); roof = 0;
+    cyl('brass', 0, 8.6, 2.9, 8.96, .09); lathe('glassF', 0, 7.85, 2.9, [[0, 0], [.3, .05], [.55, .25], [.66, .55], [.6, .8]], 30); for (let i = 0; i < 26; i++) { const t = i / 26 * PI * 2; rod('white', [Math.cos(t) * .32, 7.9, 2.9 + Math.sin(t) * .32], [Math.cos(t) * .67, 8.4, 2.9 + Math.sin(t) * .67], .02, 4); } ball('warm', 0, 8.52, 2.9, .3, .5, 12); blk(-2.05, 0, 2.05, 2.1); });
+  lights.push([15.2, 7.6, 37.1, 9], [13.2, 6.2, 37.1, 1.5]);
 
   // ================= LIFT =================
   flat('tile', 24.25, 52.75, 30.25, 58, 0); light(27.2, 55.2, 16);
@@ -358,12 +418,12 @@ const HOUSE = (() => {
     box2('glass', ax, a, b, at0 - .03, at0 + .03, .16, 6.8); for (const [p, q, y0, y1] of [[a, b, 6.8, 6.92], [a, b, .16, .26], [a, a + .1, .16, 6.9], [b - .1, b, .16, 6.9]]) box2('iron', ax, p, q, at0 - .05, at0 + .05, y0, y1); ax === 'z' ? blocks.push([at0 - .1, a, at0 + .1, b, 0, 7]) : blocks.push([a, at0 - .1, b, at0 + .1, 0, 7]); };
 
   // ================= BEDROOM 3 (north-west, 11 x 17), dressing, washroom =================
-  at(.8, 30.9, PI / 2, () => bed(6, 6.6, 'green')); at(.8, 37.55, PI / 2, () => { // steel bureau, south-west corner, faces east
+  at(.8, 30.9, PI / 2, () => { box('ash', -5.05, 0, -.02, 3.15, 5.4, .06); for (let i = 0; i < 9; i++) box('bronze', -5.05 + i * 1.02, 0, .06, -5.03 + i * 1.02, 5.4, .075); box('warm', -5.05, 5.4, -.02, 3.15, 5.45, .05); at(0, .06, 0, () => bedSoft(6, 6.6)); }); at(.8, 37.55, PI / 2, () => { // steel bureau, south-west corner, faces east
     rbox('beero', -1.55, .3, 0, 1.55, 6.6, 1.65, .05); box('iron', -1.5, 0, .1, 1.5, .3, 1.55); box('iron', -.015, .4, 1.64, .015, 6.5, 1.665); for (const x of [-1.42, .1]) for (const [a, b] of [[.5, 3.1], [3.3, 6.4]]) rbox('beero', x, a, 1.6, x + 1.32, b, 1.7, .04); box('steel', .16, 3.3, 1.7, .32, 3.9, 1.76); rod('steel', [.24, 3.25, 1.86], [.24, 3.95, 1.86], .035); cyl('steel', .24, 2.95, 1.72, 3.05, .06); blk(-1.55, 0, 1.55, 1.8); });
-  at(11.72, 30.9, -PI / 2, () => { box('oak', -2.4, 1.3, 0, 2.4, 2, 1.2); box('black', -1.9, 3.3, 0, 1.9, 5.4, .1); pic('tv', 0, 4.35, .11, 3.7, 2); blk(-2.4, 0, 2.4, 1.2); });
-  curtain('z', 22.7, 27.7, .8, 1, .3, 7.9); at(2.55, 38.6, PI, () => {}); light(4, 26.5, 17); light(8.7, 26.5, 17); light(4, 35, 17); light(8.7, 35, 17); at(7.7, 29.9, 0, () => flat('rug', -1, -3, 1.2, 5, .02));
-  at(4.8, 13.85, 0, () => wardrobe(8, 8, 2, 4, 'oak')); at(4.8, 21.9, PI, () => wardrobe(8, 8, 2, 4, 'oak'));
-  at(.75, 17.88, PI / 2, () => { box('walnut', -1.8, .5, 0, 1.8, 7.5, .08); box('mirror', -1.7, .6, .07, 1.7, 7.4, .1); for (const x of [-1.9, 1.85]) box('glow', x, .8, .02, x + .05, 7.2, .1); });
+  at(11.72, 30.9, -PI / 2, () => { box('ash', -2.4, 1.3, 0, 2.4, 2, 1.2); for (const x of [-2.36, .02]) box('ivory', x, 1.34, 1.2, x + 2.34, 1.96, 1.24); box('black', -1.9, 3.3, 0, 1.9, 5.4, .1); pic('tv', 0, 4.35, .11, 3.7, 2); blk(-2.4, 0, 2.4, 1.2); });
+  curtain('z', 22.7, 27.7, .8, 1, .3, 7.9, 'taupe'); lathe('taupe', 2.5, 0, 24.3, [[0, 0], [.72, 0], [.8, .12], [.8, 1.3], [.68, 1.45], [0, 1.5]], 30); for (let i = 0; i < 26; i++) { const t = i / 26 * PI * 2; rod('taupe', [2.5 + Math.cos(t) * .8, .06, 24.3 + Math.sin(t) * .8], [2.5 + Math.cos(t) * .8, 1.32, 24.3 + Math.sin(t) * .8], .055, 5); } blk(1.7, 23.5, 3.3, 25.1); light(4, 26.5, 17); light(8.7, 26.5, 17); light(4, 35, 17); light(8.7, 35, 17); flat('rugB', 1.6, 25.6, 9.4, 36, .02);
+  at(4.8, 13.85, 0, () => wardrobe4(8)); at(4.8, 21.9, PI, () => wardrobe4(8));
+  at(.76, 17.88, PI / 2, dressUnit); lights.push([2.7, 7, 17.9, 5]);
   light(6.2, 17.8, 24);
   wetArea(.75, 7.1, 4.75, 13.1, 'z', 4.75, 7.13, 10.7); at(.78, 8.2, PI / 2, shower); at(6.4, 7.13, 0, wc); at(9.8, 7.13, 0, () => vanity(2.8)); light(3, 10, 14); light(8.5, 10, 16);
 
@@ -438,11 +498,11 @@ const HOUSE = (() => {
     { id: 'front', n: 'Front yard', d: 'Open to the sky, from the gates to the pillars', v: [63.4, 14.6, 49, 4, 33], b: [48, 16.5, 60, 38] },
     { id: 'hall', n: 'Hall', d: "22' x 17', 9-seat sofa, teapoy and TV unit", v: [32.3, 19.4, 18, 2.6, 30.5], b: [12.5, 17.25, 35.2, 34.6] },
     { id: 'basin', n: 'Dining wash', d: 'Black bowl on black marble, fluted wood unit, lit mirror', v: [35, 47.5, 38, 3.8, 44.6], b: [35.4, 42.4, 38.1, 47.8] },
-    { id: 'dining', n: 'Dining', d: "20' x 17', 10-seat table", v: [35.6, 37, 23, 2.5, 48], b: [18.1, 34.6, 38.1, 52] },
-    { id: 'pooja', n: 'Pooja', d: "5'3\" x 4'3\", simple teak and brass", v: [21.6, 37.1, 12, 4, 37.1], b: [12.5, 35, 21, 39.3] },
+    { id: 'dining', n: 'Dining', d: "20' x 17', 10-seat wood and black resin table", v: [35.6, 37, 23, 2.5, 48], b: [18.1, 34.6, 38.1, 52] },
+    { id: 'pooja', n: 'Pooja', d: "5'3\" x 4'3\", Pillaiyar on a stone top, lit round Balaji panel", v: [19.1, 37.1, 12, 4.1, 37.1], b: [12.5, 35, 21, 39.3] },
     { id: 'garden', n: 'Stair garden', d: 'Plants below, open-to-sky above, walkway to bedroom 3', v: [21.6, 43, 11, 4.4, 46.4], b: [7.16, 40, 19.15, 52] },
     { id: 'bed3', n: 'Bedroom 3', d: "17' x 11', bed and steel bureau face east", v: [10.6, 37.9, 2, 2.5, 28], b: [.75, 22.27, 11.75, 39.25] },
-    { id: 'dress', n: 'Dressing room', d: "11' x 8', cupboards on north and south walls, plain mirror on the west wall", v: [11, 18.2, 1, 3.6, 17.7], b: [.75, 13.85, 11.75, 22.2] },
+    { id: 'dress', n: 'Dressing room', d: "11' x 8', wardrobes on both sides, half-moon mirror unit on the west wall", v: [11, 18.2, 1, 3.6, 17.7], b: [.75, 13.85, 11.75, 22.2] },
     { id: 'bath3', n: 'Bedroom 3 washroom', d: "Wet area 4' x 6', dry area 7' x 6'", v: [9.3, 12.1, 3.6, 2.4, 8], b: [.75, 7.1, 11.75, 13.8] },
     { id: 'master', n: 'Master bedroom', d: "11' x 17', full cupboard on the left wall", v: [10.7, 54, 3, 2.5, 65], b: [.75, 52.75, 12.4, 69.75] },
     { id: 'mbath', n: 'Master washroom', d: "Wet area 6' x 4', dry area 6' x 8'", v: [5.6, 51.2, 2.2, 2.8, 43.5], b: [.75, 40, 6.77, 52.7] },
