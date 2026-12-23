@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Ground floor walkthrough</title>
+<html lang="en"><head><meta charset="utf-8"><title>Home plan walkthrough</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Madurai:wght@400;500;600;700&display=swap">
@@ -28,17 +28,17 @@ body[data-mode=tour] #pad,body[data-mode=top] #pad{display:none}
 #start{position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;gap:14px;padding:24px;text-align:center;transition:opacity .5s}
 #start h2{margin:0;font-size:clamp(32px,7vw,52px);line-height:1.05}#start p{margin:0;color:var(--soft)}#start div{height:4px;background:var(--line);width:min(320px,80vw);margin:auto}#load{display:block;height:4px;width:8%;background:var(--red);transition:width .3s}
 .ready #start{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
-@media(max-width:640px){#hint{display:none}#card{left:10px;top:10px;padding:10px 12px 9px;max-width:calc(100vw - 128px)}#card h1{font-size:20px}#card p{font-size:14px}#map{width:94px;right:10px;top:10px}#act button{flex:1;padding-inline:8px}#pad{right:10px}}
+@media(max-width:640px){#hint{display:none}#card{left:10px;top:10px;padding:10px 12px 9px;max-width:calc(100vw - 128px)}#card h1{font-size:20px}#card p{font-size:14px}#map{width:94px;right:10px;top:10px}#act button{flex:1;padding-inline:6px}#tour{min-width:0}#pad{right:10px}}
 @media(max-height:480px){#map{width:84px}#pad{bottom:128px;grid-template-columns:repeat(3,44px)}#pad button{height:44px}#hint{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<canvas id="view" aria-label="3D view of the ground floor"></canvas><div id="veil"></div>
-<section id="card" aria-live="polite"><h1 id="name">Ground floor</h1><p id="desc">Loading</p><i id="bar"></i></section>
+<canvas id="view" aria-label="3D view of the house"></canvas><div id="veil"></div>
+<section id="card" aria-live="polite"><h1 id="name">Home plan</h1><p id="desc">Loading</p><i id="bar"></i></section>
 <canvas id="map" aria-label="Small plan. Tap a room to go there."></canvas>
 <div id="pad"><button data-k="f" aria-label="Walk forward"><svg viewBox="0 0 24 24"><path d="M12 5l8 11H4z"/></svg></button><button data-k="l" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M5 12l11-8v16z"/></svg></button><button data-k="b" aria-label="Walk back"><svg viewBox="0 0 24 24"><path d="M12 19L4 8h16z"/></svg></button><button data-k="r" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M19 12L8 4v16z"/></svg></button></div>
-<nav id="dock"><div id="act"><button id="tour">Start tour</button><button id="top" aria-pressed="false">View from top</button><p id="hint">Drag to look around. Tap the floor to walk there.</p></div><div id="rooms"></div></nav>
-<div id="start"><h2>Ground floor walkthrough</h2><p id="step">Opening the plan</p><div><i id="load"></i></div></div>
+<nav id="dock"><div id="act"><button id="tour">Start tour</button><button id="top" aria-pressed="false">View from top</button><button id="lvl">First floor</button><p id="hint">Drag to look around. Tap the floor to walk there.</p></div><div id="rooms"></div></nav>
+<div id="start"><h2>Home plan walkthrough</h2><p id="step">Opening the plan</p><div><i id="load"></i></div></div>
 <script src="three.min.js"></script>
-<script src="house.js?v=r6"></script>
-<script src="app.js?v=r6"></script>
+<script src="house.js?v=r7"></script>
+<script src="app.js?v=r7"></script>
 </body></html>
