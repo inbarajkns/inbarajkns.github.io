@@ -1,8 +1,14 @@
 // Drawing, lighting, walking and the guided tour. The house itself is in house.js.
 {
   const $ = id => document.getElementById(id), T = THREE, PI = Math.PI, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const cv = $('view'), R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
-  const touch = matchMedia('(pointer: coarse)').matches; let ratio = Math.min(devicePixelRatio || 1, touch ? 1.75 : 2);
+  // phones and tablets have little graphics memory: smaller surface pictures, smaller shadow map, fewer pixels. LITE is the second, still lighter try
+  const keep = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); return true; } catch { return false; } } };
+  const touch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 1 && /Mac|iPad|iPhone/.test(navigator.platform)), LITE = /[?&]lite/.test(location.search) || keep.get('lite') === '1';
+  const cv = $('view'), R = new T.WebGLRenderer({ canvas: cv, antialias: !LITE, powerPreference: 'high-performance' });
+  const maxPx = LITE ? 1.1e6 : touch ? 2.2e6 : 9e6, fit = () => Math.min(devicePixelRatio || 1, touch ? 1.75 : 2, Math.sqrt(maxPx / (innerWidth * innerHeight))); let ratio = fit();
+  let lost = false; cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; if (document.body.classList.contains('ready')) { const again = () => { if (document.hidden) return; removeEventListener('visibilitychange', again); retry('graphics memory was taken back'); }; document.hidden ? document.addEventListener('visibilitychange', again) : again(); } });
+  const alive = () => { if (lost || R.getContext().isContextLost()) throw new Error('graphics memory is full'); };
+  function retry(why) { if (!LITE && keep.set('lite', '1')) { $('step').textContent = 'Opening a lighter view'; setTimeout(() => location.reload(), 300); } else { document.body.classList.remove('ready'); $('step').textContent = 'The 3D view could not open here. Please close other tabs and open this page again. (' + why + ')'; } }
   R.setPixelRatio(ratio); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.shadowMap.autoUpdate = false; R.outputEncoding = T.LinearEncoding; R.toneMapping = T.NoToneMapping;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(66, 1, .12, 600); cam.rotation.order = 'YXZ';
   const lin = h => new T.Color(h).convertSRGBToLinear();
@@ -76,7 +82,9 @@
     const lotus = (a, b, q) => { for (const [r, l, w, f] of [[-1.25, .8, .24, .35], [1.25, .8, .24, .35], [-.85, .95, .26, .45], [.85, .95, .26, .45], [-.42, 1.05, .28, .55], [.42, 1.05, .28, .55], [0, 1.15, .28, .7]]) petal(a, b, r, l * q, w * q, f); }; lotus(c, m - 150, 250); lotus(c, 270, 130);
     for (const e of [-1, 1]) { const vine = (y0, y1, x0) => { let p = null; for (let i = 0; i <= 60; i++) { const t = i / 60, v = y0 + (y1 - y0) * t, u = c + e * (x0 + Math.sin(t * PI * 3) * 46); if (p) { x.beginPath(); x.moveTo(...p); x.lineTo(u, v); x.strokeStyle = W(.92); x.lineWidth = 6; x.stroke(); if (i % 6 === 0) petal(u, v, e * (i % 12 ? 1.1 : -1.1) + (y1 > y0 ? PI : 0) * .0, 74, 24, .5); if (i % 20 === 10) { for (let k = 0; k < 6; k++) petal(u + e * (i % 40 === 10 ? -34 : 34), v - 30, k * PI / 3, 26, 11, .7); } } p = [u, v]; } }; vine(m - 170, cy + 380, 300); vine(m - 210, cy + 395, 170); vine(150, cy - 370, 330); }
   }, 1782);
-  const texOf = n => { const t = new T.CanvasTexture(TEX[n]()); t.encoding = T.sRGBEncoding; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); return t; };
+  const small = c => { const top = LITE ? 512 : 1024, k = touch || LITE ? Math.min(1, Math.max(.5, 512 / c.width), top / Math.max(c.width, c.height)) : 1; if (k === 1) return c; const q = document.createElement('canvas'); q.width = Math.round(c.width * k); q.height = Math.round(c.height * k); const x = q.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, q.width, q.height); c.width = c.height = 0; return q; };
+  const texOf = n => { const t = new T.CanvasTexture(small(TEX[n]())); t.onUpdate = () => { t.image.width = t.image.height = 0; t.onUpdate = null; }; // the picture is on the graphics chip now, so give its memory back
+    t.encoding = T.sRGBEncoding; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); return t; };
 
   // ---------- shared shader pieces: baked light, floor reflection, film-like tone ----------
   const U = { uVol: { value: null }, uTone: { value: 1 }, uRefl: { value: null }, uReflM: { value: new T.Matrix4() }, uReflOn: { value: 0 }, uReflY: { value: 0 }, uExp: { value: 1.12 }, uRes: { value: new T.Vector2() } };
@@ -108,7 +116,7 @@
   function mat(n) {
     if (mats[n]) return mats[n]; const d = HOUSE.MAT[n]; let m; d.wall = /^wall/.test(n); d.plain = !/^(tile|sitTile|bathFloor|wetTile|rug|rugB|black|paver|soil|iron|tyre)$/.test(n);
     if (d.glow) { m = new T.MeshBasicMaterial({ color: lin(d.c).multiplyScalar(d.glow), map: d.t ? texOf(d.t) : null }); m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + TONE).replace('#include <tonemapping_fragment>', 'if(uTone>.5) gl_FragColor.rgb=film(gl_FragColor.rgb);'); }; }
-    else { m = patch(new T.MeshStandardMaterial({ color: lin(d.c), roughness: d.r ?? .8, metalness: d.m || 0, map: d.t ? texOf(d.t) : null, side: d.two ? T.DoubleSide : T.FrontSide }), d); if (d.glass) Object.assign(m, { transparent: true, opacity: .16, depthWrite: false }); if (d.decal) Object.assign(m, { transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false }); }
+    else { m = patch(new T.MeshStandardMaterial({ color: lin(d.c), roughness: d.r ?? .8, metalness: LITE ? 0 : d.m || 0, map: d.t ? texOf(d.t) : null, side: d.two ? T.DoubleSide : T.FrontSide }), d); if (d.glass) Object.assign(m, { transparent: true, opacity: .16, depthWrite: false }); if (d.decal) Object.assign(m, { transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false }); }
     return mats[n] = m;
   }
 
@@ -117,17 +125,17 @@
   function build() {
     decals = document.fonts?.ready; for (const [k, o] of Object.entries(HOUSE.parts)) {
       const [n, , r] = k.split('|'), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(o.p), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(o.n), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(o.u), 2));
-      const d = HOUSE.MAT[n], m = new T.Mesh(g, mat(n)); m.matrixAutoUpdate = false; m.castShadow = !d.glass && !d.decal && !d.glow; m.receiveShadow = !d.glow; layer[r].add(m); if (d.refl) mirrorFloors.push(m); delete HOUSE.parts[k];
+      const d = HOUSE.MAT[n], m = new T.Mesh(g, mat(n)); g.computeBoundingSphere(); for (const q of Object.values(g.attributes)) q.onUpload(function () { this.array = null; }); m.matrixAutoUpdate = false; m.castShadow = !d.glass && !d.decal && !d.glow; m.receiveShadow = !d.glow; layer[r].add(m); if (d.refl) mirrorFloors.push(m); delete HOUSE.parts[k];
     }
   }
   const sunDir = new T.Vector3(...HOUSE.sun).normalize(), sun = new T.DirectionalLight(new T.Color(2.5, 2.32, 2.05), 1);
-  sun.position.set(32, 0, 33).addScaledVector(sunDir, 120); sun.target.position.set(32, 0, 33); sun.castShadow = true; sun.shadow.mapSize.set(touch ? 2048 : 4096, touch ? 2048 : 4096); Object.assign(sun.shadow.camera, { left: -62, right: 62, top: 66, bottom: -52, near: 20, far: 220 }); sun.shadow.normalBias = .09; sun.shadow.bias = -.0004; sun.shadow.radius = 2; scene.add(sun, sun.target);
+  sun.position.set(32, 0, 33).addScaledVector(sunDir, 120); sun.target.position.set(32, 0, 33); sun.castShadow = true; { const q = LITE ? 1024 : touch ? 2048 : 4096; sun.shadow.mapSize.set(q, q); } Object.assign(sun.shadow.camera, { left: -62, right: 62, top: 66, bottom: -52, near: 20, far: 220 }); sun.shadow.normalBias = .09; sun.shadow.bias = -.0004; sun.shadow.radius = 2; scene.add(sun, sun.target);
   const sky = new T.Mesh(new T.SphereGeometry(400, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { uTone: U.uTone, uExp: U.uExp, s: { value: sunDir } }, vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: TONE + `varying vec3 d; uniform vec3 s; float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
     void main(){ vec3 v=normalize(d); float t=sqrt(clamp(v.y,0.,1.)); vec3 c=mix(vec3(1.25,1.2,1.12),vec3(.22,.45,.95),t); if(v.y>0.){ vec2 p=v.xz/(v.y+.18)*2.2; float q=n(p)*.55+n(p*2.1)*.28+n(p*4.3)*.17; c=mix(c,vec3(1.5),smoothstep(.52,.85,q)*.75*smoothstep(.0,.25,v.y)); } c+=vec3(1.,.8,.5)*pow(max(dot(v,s),0.),180.)*2.; if(v.y<0.) c=vec3(.75,.68,.55); gl_FragColor=vec4(uTone>.5?film(c):c,1.); }` })); scene.add(sky);
 
   // ---------- floor reflection ----------
-  let reflOn = true, rt = null; const vcam = new T.PerspectiveCamera(), clip = new T.Vector4(), pl = new T.Plane(), q4 = new T.Vector4(), bias = new T.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
+  let reflOn = !LITE, rt = null; const vcam = new T.PerspectiveCamera(), clip = new T.Vector4(), pl = new T.Plane(), q4 = new T.Vector4(), bias = new T.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
   function reflect(h) {
     cam.updateMatrixWorld(); const p = cam.position, f = new T.Vector3(0, 0, -1).applyQuaternion(cam.quaternion), u = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
     vcam.position.set(p.x, 2 * h - p.y, p.z); vcam.up.set(u.x, -u.y, u.z).negate().negate(); vcam.up.set(-u.x, u.y, -u.z).multiplyScalar(1); vcam.up.set(u.x, -u.y, u.z).multiplyScalar(-1);
@@ -138,7 +146,7 @@
     for (const o of mirrorFloors) o.visible = false; U.uTone.value = 0; U.uReflOn.value = 0; R.setRenderTarget(rt); R.clear(); R.render(scene, vcam); R.setRenderTarget(null); U.uTone.value = 1; for (const o of mirrorFloors) o.visible = true; U.uRefl.value = rt.texture; U.uReflOn.value = 1;
   }
   function size() { const w = innerWidth, h = Math.max(120, innerHeight - $('dock').offsetHeight); cv.style.height = h + 'px'; R.setPixelRatio(ratio); R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 78 : 62; cam.updateProjectionMatrix(); rt?.dispose(); rt = new T.WebGLRenderTarget(Math.round(w * ratio * .5), Math.round(h * ratio * .5), { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }); }
-  function makeEnv() { const c = new T.WebGLCubeRenderTarget(128, { type: T.HalfFloatType }), k = new T.CubeCamera(.2, 500, c); k.position.set(23, 5.2, 30); scene.add(k); U.uTone.value = 0; const r = U.uReflOn.value; U.uReflOn.value = 0; k.update(R, scene); U.uTone.value = 1; U.uReflOn.value = r; const p = new T.PMREMGenerator(R); env = p.fromCubemap(c.texture).texture; scene.remove(k); scene.environment = env; }
+  function makeEnv() { const c = new T.WebGLCubeRenderTarget(touch ? 64 : 128, { type: T.HalfFloatType }), k = new T.CubeCamera(.2, 500, c); k.position.set(23, 5.2, 30); scene.add(k); U.uTone.value = 0; const r = U.uReflOn.value; U.uReflOn.value = 0; k.update(R, scene); U.uTone.value = 1; U.uReflOn.value = r; const p = new T.PMREMGenerator(R); env = p.fromCubemap(c.texture).texture; scene.remove(k); scene.environment = env; }
 
   // ---------- walking ----------
   const EYE = 5.25, RAD = .75, me = { x: 80, z: 26, y: -1.5, yaw: 0, pitch: 0 }, keys = {}; let mode = 'walk', target = null, stuck = 0;
@@ -200,15 +208,17 @@
     if (mode === 'tour') { tourStep(dt); live = true; } else if (mode === 'walk') { const sp = 6.2 * dt; if (keys.l) me.yaw += 1.5 * dt; if (keys.r) me.yaw -= 1.5 * dt; const f = (keys.f || 0) - (keys.b || 0), s = (keys.sr || 0) - (keys.sl || 0); if (f || s) { const a = me.yaw, l = Math.hypot(f, s); move((-Math.sin(a) * f + Math.cos(a) * s) / l * sp, (-Math.cos(a) * f - Math.sin(a) * s) / l * sp); }
       if (target) { const dx = target.x - me.x, dz = target.z - me.z, d = Math.hypot(dx, dz); if (d < .3) target = null; else { const x = me.x, z = me.z, q = Math.min(d, sp); move(dx / d * q, dz / d * q); if (Math.hypot(me.x - x, me.z - z) < q * .25 && ++stuck > 12) target = null; } } live = Object.keys(keys).length || target; if (live) { show(roomAt(me.x, me.z).id); $('lvl').textContent = isUp(me.y) ? 'Ground floor' : 'First floor'; } }
     moving = live; if (live || dirty > 0) { draw(); dirty--; if (live && raw < .5) { acc += raw; if (++n === 40) { const ms = acc / n * 1000; n = 0; acc = 0; if (ms > 34) { if (ratio > 1.01) { ratio = Math.max(1, ratio * .75); size(); } else if (reflOn) reflOn = false; else if (ratio > .7) { ratio = .7; size(); } } } } } }
-  addEventListener('resize', () => { size(); dirty = 3; });
+  addEventListener('resize', () => { ratio = Math.min(ratio, fit()); size(); dirty = 3; });
 
   // ---------- start ----------
   const say = (t, p) => { $('step').textContent = t; $('load').style.width = p + '%'; }, wait = () => new Promise(r => setTimeout(r, 30));
   async function start() {
     say('Loading the light', 25); const res = await fetch('/home/arovi/light.png?v=a1'); if (!res.ok) throw new Error('light.png ' + res.status); const im = new Image(); im.src = URL.createObjectURL(await res.blob()); await Promise.all([im.decode(), document.fonts?.load('700 60px "Hind Madurai"', 'ஓம்').catch(() => 0)]);
     const v = new T.Texture(im); v.flipY = false; v.generateMipmaps = false; v.minFilter = v.magFilter = T.LinearFilter; v.encoding = T.LinearEncoding; v.needsUpdate = true; U.uVol.value = v;
-    say('Building the rooms', 50); await wait(); drawBase(); build(); size(); say('Laying tiles and furniture', 75); await wait(); R.shadowMap.needsUpdate = true; makeEnv(); say('Opening the gate', 95); await wait(); place(HOUSE.rooms[0].v); setMode('walk'); show('elev'); draw(); document.body.classList.add('ready'); requestAnimationFrame(tick);
+    say('Building the rooms', 50); await wait(); drawBase(); build(); size(); say('Laying tiles and furniture', 75); await wait();
+    for (const m of Object.values(mats)) if (m.map) { R.initTexture(m.map); await wait(); alive(); } // one picture at a time, so a small device is not asked for everything at once
+    R.shadowMap.needsUpdate = true; if (!LITE) { makeEnv(); alive(); } say('Opening the gate', 95); await wait(); place(HOUSE.rooms[0].v); setMode('walk'); show('elev'); draw(); alive(); document.body.classList.add('ready'); requestAnimationFrame(tick);
   }
-  start().catch(e => { console.error(e); $('step').textContent = 'This device could not open the 3D view. Please try Chrome on a phone or computer with a newer browser.'; });
+  start().catch(e => { console.error(e); retry(lost ? 'graphics memory is full' : String(e.message || e).slice(0, 120)); });
   window.__walk = { me, go, place, draw, setMode, legs, total, tourAt, free, ground, orb, R, U, set refl(v) { reflOn = v; }, show, size };
 }
