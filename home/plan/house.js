@@ -1,0 +1,425 @@
+// The house itself: every wall, opening and piece of furniture, in feet.
+// x = feet east of the west outer wall, z = feet south of the north outer wall, y = up (0 = indoor floor).
+// Sizes are measured from FINAL.pdf (Model No 04, ground floor).
+const HOUSE = (() => {
+  const V3 = THREE.Vector3, PI = Math.PI;
+  const parts = {};                      // "material|zone|roof" -> {p,n,u}
+  const blocks = [], floors = [];        // for walking: solid boxes and surfaces you can stand on
+  const lights = [];                     // ceiling lights, used by the light bake
+  let M = new THREE.Matrix4(), roof = 0, seed = 7;
+  const rnd = (a = 1, b) => { seed = (seed * 16807) % 2147483647; const r = seed / 2147483647; return b === undefined ? r * a : a + r * (b - a); };
+
+  // ---------- materials: colour, roughness, texture name, texture size in feet ----------
+  const MAT = {
+    wall: { c: '#efe9de', r: .9 }, wallOut: { c: '#ded2ba', r: .95 }, accent: { c: '#c79a6b', r: .9 }, sage: { c: '#aebba0', r: .9 }, clay: { c: '#cf9a7c', r: .9 }, blue: { c: '#a9bcc6', r: .9 }, blueP: { c: '#2f6db0', r: .45, two: 1 }, washStone: { c: '#8e8a86', r: .7, t: 'soft', s: 2 }, redOxide: { c: '#8f3a2a', r: .3 },
+    ceil: { c: '#faf7f0', r: .95 }, skirt: { c: '#b98f63', r: .4 },
+    tile: { c: '#ffffff', avg: '#d9bf98', r: .22, t: 'granite', s: 4, refl: 1 }, sitTile: { c: '#ffffff', avg: '#a9826a', r: .4, t: 'terra', s: 4 },
+    bathTile: { c: '#ffffff', avg: '#d8d3c8', r: .3, t: 'marble', s: 4 }, bathFloor: { c: '#ffffff', avg: '#8d877d', r: .5, t: 'anti', s: 2 },
+    paver: { c: '#ffffff', avg: '#a89a8a', r: .9, t: 'paver', s: 4 }, grass: { c: '#ffffff', avg: '#5b7a34', r: 1, t: 'grass', s: 8 }, road: { c: '#ffffff', avg: '#55565a', r: 1, t: 'noise', s: 8 }, earth: { c: '#b79c78', r: 1, t: 'soft', s: 10 },
+    teak: { c: '#ffffff', avg: '#8a5530', r: .42, t: 'teak', s: 4, grain: 1 }, walnut: { c: '#ffffff', avg: '#5a3a26', r: .45, t: 'walnut', s: 4, grain: 1 }, oak: { c: '#ffffff', avg: '#c39a6c', r: .5, t: 'oak', s: 4, grain: 1 },
+    cream: { c: '#efe6d6', r: .35 }, white: { c: '#f6f4ef', r: .3 }, ceramic: { c: '#fbfbf9', r: .08 }, black: { c: '#1c1b1b', r: .35 }, granite: { c: '#2a2827', r: .15, t: 'soft', s: 2 },
+    brass: { c: '#c9973f', r: .25, m: 1 }, beero: { c: '#8fa3ad', r: .32, m: .25 }, steel: { c: '#c4c6c8', r: .28, m: 1 }, iron: { c: '#2b2a2c', r: .5, m: .6 }, mirror: { c: '#e4eaec', r: .32, m: 1 },
+    sofa: { c: '#b9a88f', r: 1, t: 'weave', s: 1 }, sofa2: { c: '#7d6b57', r: 1, t: 'weave', s: 1 }, linen: { c: '#f4efe6', r: 1, t: 'weave', s: 1 }, rust: { c: '#b4532f', r: 1, t: 'weave', s: 1 }, mustard: { c: '#cf9a35', r: 1, t: 'weave', s: 1 }, green: { c: '#54704f', r: 1, t: 'weave', s: 1 }, indigo: { c: '#3d5570', r: 1, t: 'weave', s: 1 },
+    curtain: { c: '#e2d2b6', r: 1, t: 'weave', s: 1, two: 1 }, rug: { c: '#ffffff', avg: '#a5674a', r: 1, t: 'rug', own: 1 },
+    leaf: { c: '#4f7f3a', r: .6, two: 1 }, leaf2: { c: '#7fa34a', r: .6, two: 1 }, leaf3: { c: '#2f5f38', r: .5, two: 1 }, bark: { c: '#8b7358', r: 1 }, pot: { c: '#b5673f', r: .8 }, potW: { c: '#e8e2d6', r: .6 }, soil: { c: '#4a3626', r: 1 }, wetTile: { c: '#ffffff', avg: '#5d6a70', r: .45, t: 'mosaic', s: 2 }, pebble: { c: '#ddd6c9', r: .8 }, flower: { c: '#e79a1c', r: .8, two: 1 }, flowerR: { c: '#c2263a', r: .8, two: 1 },
+    glass: { c: '#cfe3e6', r: .05, glass: 1 }, glassDark: { c: '#1d2529', r: .06 }, glow: { c: '#fff3dc', glow: 2.2 }, flame: { c: '#ffb43c', glow: 3 },
+    carA: { c: '#f1f1ee', r: .2 }, carB: { c: '#7c1f24', r: .2 }, carC: { c: '#8f979c', r: .22 }, tyre: { c: '#1a1a1b', r: .9 }, upvc: { c: '#f4f5f4', r: .25 }, glassF: { c: '#dfe9ea', r: .15 }, tail: { c: '#a51c1c', r: .3 },
+    tv: { c: '#ffffff', avg: '#223344', glow: .55, t: 'tv', own: 1 }, om: { c: '#ffffff', avg: '#a87a3a', r: .4, t: 'om', own: 1 }, kolam: { c: '#ffffff', r: 1, t: 'kolam', own: 1, decal: 1 }, art: { c: '#ffffff', avg: '#c98f5e', r: .8, t: 'art', own: 1 }, sign: { c: '#ffffff', avg: '#c9b28f', r: .8, t: 'sign', own: 1 }
+  };
+
+  // ---------- drawing helpers ----------
+  const tmp = new V3(), nm = new THREE.Matrix3();
+  function add(mat, geo, long) {
+    const g = geo.index ? geo.toNonIndexed() : geo, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, m = MAT[mat];
+    tmp.set(P.getX(0), P.getY(0), P.getZ(0)).applyMatrix4(M);
+    const key = mat + '|' + Math.floor(tmp.x / 24) + ',' + Math.floor(tmp.z / 24) + '|' + roof, o = parts[key] ||= { p: [], n: [], u: [] };
+    nm.getNormalMatrix(M);
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.abs(N.getX(i)), b = Math.abs(N.getY(i)), c = Math.abs(N.getZ(i));
+      if (m.own) o.u.push(U.getX(i), U.getY(i));
+      else {
+        let u, v; if (a >= b && a >= c) { u = z; v = y; if (long === 'y') [u, v] = [v, u]; } else if (b >= c) { u = x; v = z; if (long === 'z') [u, v] = [v, u]; } else { u = x; v = y; if (long === 'y') [u, v] = [v, u]; }
+        const s = m.s || 1; o.u.push(u / s, v / s);
+      }
+      tmp.set(x, y, z).applyMatrix4(M); o.p.push(tmp.x, tmp.y, tmp.z);
+      tmp.set(N.getX(i), N.getY(i), N.getZ(i)).applyMatrix3(nm).normalize(); o.n.push(tmp.x, tmp.y, tmp.z);
+    }
+  }
+  const at = (x, z, rot, fn, y = 0) => { const old = M; M = old.clone().multiply(new THREE.Matrix4().makeRotationY(rot)).setPosition(new V3(x, y, z).applyMatrix4(old)); fn(); M = old; };
+  const tilt = (x, y, z, rx, ry, rz, fn) => { const old = M; M = old.clone().multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z)); fn(); M = old; };
+  function box(mat, x0, y0, z0, x1, y1, z1) {
+    const w = x1 - x0, h = y1 - y0, d = z1 - z0; if (w <= .001 || h <= .001 || d <= .001) return;
+    const g = new THREE.BoxGeometry(w, h, d); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    add(mat, g, w >= h && w >= d ? 'x' : h >= d ? 'y' : 'z');
+  }
+  function rbox(mat, x0, y0, z0, x1, y1, z1, r = .15) {
+    const H = [(x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2]; r = Math.min(r, ...H);
+    const g = new THREE.BoxGeometry(2, 2, 2, 5, 5, 5).toNonIndexed(), P = g.attributes.position, N = g.attributes.normal, PA = P.array, NA = N.array, q = [0, 0, 0], e = [0, 0, 0];
+    for (let i = 0; i < P.count; i++) {
+      for (let k = 0; k < 3; k++) { const j = Math.round((PA[i * 3 + k] + 1) * 2.5), s = j < 3 ? -1 : 1, t = j < 3 ? j : 5 - j; q[k] = s * (H[k] - [0, .42, 1][t] * r); const c = Math.max(-(H[k] - r), Math.min(H[k] - r, q[k])); e[k] = q[k] - c; q[k] = c; }
+      const l = Math.hypot(...e) || 1; for (let k = 0; k < 3; k++) { PA[i * 3 + k] = q[k] + e[k] / l * r; NA[i * 3 + k] = e[k] / l; }
+    }
+    g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); add(mat, g);
+  }
+  const cyl = (mat, x, y0, z, y1, r0, r1 = r0, n = 14) => { const g = new THREE.CylinderGeometry(r1, r0, y1 - y0, n); g.translate(x, (y0 + y1) / 2, z); add(mat, g); };
+  const rod = (mat, a, b, r, n = 6) => { const A = new V3(...a), B = new V3(...b), g = new THREE.CylinderGeometry(r, r, A.distanceTo(B), n); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), B.clone().sub(A).normalize())); g.translate(...A.add(B).multiplyScalar(.5).toArray()); add(mat, g); };
+  const ball = (mat, x, y, z, r, sy = 1, n = 12) => { const g = new THREE.SphereGeometry(r, n, Math.ceil(n * .7)); g.scale(1, sy, 1); g.translate(x, y, z); add(mat, g); };
+  const lathe = (mat, x, y, z, pts, n = 20) => { const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), n); g.computeVertexNormals(); g.translate(x, y, z); add(mat, g); };
+  const flat = (mat, x0, z0, x1, z1, y) => { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); g.rotateX(-PI / 2); g.translate((x0 + x1) / 2, y, (z0 + z1) / 2); add(mat, g); };
+  const ceilP = (mat, x0, z0, x1, z1, y) => { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); g.rotateX(PI / 2); g.translate((x0 + x1) / 2, y, (z0 + z1) / 2); add(mat, g); };
+  const pic = (mat, x, y, z, w, h) => { const g = new THREE.PlaneGeometry(w, h); g.translate(x, y, z); add(mat, g); };       // faces local +z
+  function poly(mat, pts, y0, y1) { // flat polygon in x,z pulled up from y0 to y1
+    const s = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], -p[1]))), g = new THREE.ExtrudeGeometry(s, { depth: y1 - y0, bevelEnabled: false }); g.rotateX(-PI / 2); g.translate(0, y0, 0); add(mat, g);
+  }
+  const blk = (x0, z0, x1, z1, y0 = 0, y1 = 3) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { tmp.set(x, 0, z).applyMatrix4(M); a = Math.min(a, tmp.x); b = Math.min(b, tmp.z); c = Math.max(c, tmp.x); d = Math.max(d, tmp.z); } blocks.push([a, b, c, d, y0, y1]); };
+  const light = (x, z, power, y = 10.6, show = 1) => { lights.push([x, y, z, power]); if (show) { const old = roof; roof = 1; cyl('white', x, 10.93, z, 11, .36, .36, 20); const g = new THREE.CircleGeometry(.29, 20); g.rotateX(PI / 2); g.translate(x, 10.92, z); add('glow', g); roof = old; } };
+
+  // ---------- walls, doors, windows ----------
+  const H = 11, box2 = (mat, ax, a, b, w0, w1, y0, y1) => ax === 'x' ? box(mat, a, y0, w0, b, y1, w1) : box(mat, w0, y0, a, w1, y1, b);
+  function wall(ax, a, b, w0, w1, holes = [], base = 0, mat = 'wall', top = H) {
+    let at0 = a;
+    const solid = (p, q, y0, y1) => { box2(mat, ax, p, q, w0, w1, y0, y1); if (y0 < base + 5) ax === 'x' ? blocks.push([p, w0, q, w1, y0, y1]) : blocks.push([w0, p, w1, q, y0, y1]); };
+    for (const [p, q, y0, y1] of holes) { solid(at0, p, base, top); solid(p - .02, q + .02, base, y0); solid(p - .02, q + .02, y1, top); if (y0 > base) ax === 'x' ? blocks.push([p, w0, q, w1, y0, y1]) : blocks.push([w0, p, w1, q, y0, y1]); at0 = q; }
+    solid(at0, b, base, top);
+  }
+  function win(ax, a, b, w0, w1, y0, y1, n = 2, fr = 'walnut') {
+    const f = .16, m = (w0 + w1) / 2, B = (p, q, r, s, t = .2) => box2(fr, ax, p, q, m - t / 2, m + t / 2, r, s);
+    B(a, b, y0, y0 + f, .3); B(a, b, y1 - f, y1, .3); B(a, a + f, y0, y1, .3); B(b - f, b, y0, y1, .3);
+    for (let i = 1; i < n; i++) { const c = a + (b - a) * i / n; B(c - .07, c + .07, y0, y1); }
+    if (y1 - y0 > 2.5) for (let y = y0 + .55; y < y1 - .2; y += .5) ax === 'x' ? rod('iron', [a, y, m + .12], [b, y, m + .12], .025, 5) : rod('iron', [m + .12, y, a], [m + .12, y, b], .025, 5);
+    box2('glass', ax, a + f, b - f, m - .02, m + .02, y0 + f, y1 - f);
+    box2('granite', ax, a - .1, b + .1, w0 - .12, w1 + .12, y0 - .09, y0);
+  }
+  // hinge: 0 = at a, 1 = at b. side: -1 opens toward smaller coordinate, +1 toward larger. Leaf is drawn standing open.
+  function door(ax, a, b, w0, w1, hinge, side, mat = 'teak', h = 7, fr = mat) {
+    const f = .2; box2(fr, ax, a, a + f, w0 - .06, w1 + .06, 0, h); box2(fr, ax, b - f, b, w0 - .06, w1 + .06, 0, h); box2(fr, ax, a, b, w0 - .06, w1 + .06, h - f, h);
+    const L = b - a - .5, x = hinge ? b - f - .14 : a + f, s = side > 0 ? w1 + .05 : w0 - .05 - L, leaf = (u0, v0, y0, u1, v1, y1, m) => ax === 'x' ? box(m, u0, y0, v0, u1, y1, v1) : box(m, v0, y0, u0, v1, y1, u1);
+    leaf(x, s, .04, x + .14, s + L, h - f - .04, mat);
+    for (const [p, q] of [[.35, 2.7], [3.2, h - .7]]) leaf(x - .035, s + .35, p, x + .175, s + L - .35, q, mat);
+    const e = side > 0 ? s + L - .3 : s + .2; leaf(x - .13, e, 3.1, x + .27, e + .1, 3.6, 'brass');
+  }
+  function curtain(ax, a, b, face, dir, y0, y1, mat = 'curtain') { // two gathered panels and a rod
+    const w = Math.min(1.5, (b - a) * .24);
+    for (const [p, q] of [[a - .5, a - .5 + w], [b + .5 - w, b + .5]]) {
+      const n = 40, g = new THREE.PlaneGeometry(q - p, y1 - y0, n, 1), P = g.attributes.position;
+      for (let i = 0; i < P.count; i++) P.setZ(i, Math.sin((P.getX(i)) / (q - p) * PI * 10) * .11);
+      g.computeVertexNormals(); if (ax === 'z') g.rotateY(PI / 2);
+      ax === 'x' ? g.translate((p + q) / 2, (y0 + y1) / 2, face + dir * .28) : g.translate(face + dir * .28, (y0 + y1) / 2, (p + q) / 2); add(mat, g);
+    }
+    ax === 'x' ? rod('brass', [a - .7, y1 + .05, face + dir * .28], [b + .7, y1 + .05, face + dir * .28], .05, 8) : rod('brass', [face + dir * .28, y1 + .05, a - .7], [face + dir * .28, y1 + .05, b + .7], .05, 8);
+  }
+
+  // ---------- furniture (each faces local +z, back at z = 0, centred on x) ----------
+  function sofa(n, mat = 'sofa') {
+    const w = n * 2.2, h = w / 2; rbox(mat, -h - .5, .25, 0, h + .5, 1.1, 2.9, .12); rbox(mat, -h - .5, .9, 0, h + .5, 2.75, .65, .2);
+    for (const s of [-1, 1]) { rbox(mat, s > 0 ? h : -h - .55, .3, .02, s > 0 ? h + .55 : -h, 2.05, 2.9, .2); box('walnut', s * h - .1, 0, .3, s * h + .1, .3, .5); box('walnut', s * h - .1, 0, 2.4, s * h + .1, .3, 2.6); }
+    for (let i = 0; i < n; i++) { const x = -h + i * 2.2; rbox(mat, x + .02, 1.05, .6, x + 2.18, 1.6, 2.95, .18); tilt(0, 1.55, .62, -.16, 0, 0, () => rbox(mat, x + .05, 0, 0, x + 2.15, 1.45, .5, .2)); }
+    tilt(-h + .75, 1.62, 1.25, -.35, .25, 0, () => rbox('rust', -.65, 0, 0, .65, 1.25, .4, .19)); tilt(h - .75, 1.62, 1.25, -.35, -.25, 0, () => rbox('mustard', -.65, 0, 0, .65, 1.25, .4, .19));
+    blk(-h - .5, 0, h + .5, 2.9);
+  }
+  function bed(w, l, cover, head = 'walnut') {
+    const h = w / 2; box(head, -h - .5, 0, 0, h + .5, 3.6, .28); for (let i = 0; i < 4; i++) rbox('sofa', -h - .3 + i * (w + .6) / 4 + .03, 1.6, .2, -h - .3 + (i + 1) * (w + .6) / 4 - .03, 3.4, .48, .1);
+    box(head, -h - .08, .2, .28, h + .08, 1, l + .1); rbox('linen', -h, .95, .3, h, 1.75, l, .18); rbox(cover, -h - .07, 1.0, 2.6, h + .07, 1.86, l + .08, .14); rbox('linen', -h - .08, 1.2, 2.2, h + .08, 1.89, 3, .12);
+    for (const s of [-1, 1]) { tilt(s * h * .5, 1.8, .55, -.5, 0, 0, () => rbox('linen', -1.15, -.05, 0, 1.15, 1.25, .45, .22)); at(s * (h + 1.25), .1, 0, () => { box(head, -.72, .15, 0, .72, 1.75, 1.3); box('cream', -.66, .3, 1.28, .66, 1.0, 1.33); box('cream', -.66, 1.05, 1.28, .66, 1.68, 1.33); lathe('brass', 0, 1.75, .65, [[0, 0], [.28, 0], [.28, .06], [.05, .1], [.05, .75]]); lathe('linen', 0, 2.4, .65, [[.42, 0], [.28, .7]]); }); }
+    tilt(h * .5, 1.75, 1.05, -.55, .1, 0, () => rbox(cover, -.6, 0, 0, .6, 1, .35, .17)); blk(-h - 2, 0, h + 2, 1.4); blk(-h, 0, h, l + .1);
+  }
+  function wardrobe(w, h = 8, d = 2, n = Math.round(w / 1.7), mat = 'oak', mirrorAt = -1) {
+    box(mat, -w / 2, .25, 0, w / 2, h, d - .08); box('black', -w / 2, 0, 0, w / 2, .25, d - .2);
+    for (let i = 0; i < n; i++) { const a = -w / 2 + w * i / n + .02, b = -w / 2 + w * (i + 1) / n - .02; box(i === mirrorAt ? 'mirror' : (h > 6 ? 'cream' : mat), a, .27, d - .08, b, h > 6 ? 6.7 : h - .02, d); if (h > 6) box(mat, a, 6.74, d - .08, b, h - .02, d); const e = i % 2 ? a + .1 : b - .16; box('brass', e, h > 6 ? 3 : h * .4, d, e + .06, h > 6 ? 4.2 : h * .7, d + .08); }
+    blk(-w / 2, 0, w / 2, d);
+  }
+  const chair = () => { rbox('sofa2', -.8, 1.4, .2, .8, 1.72, 1.8, .12); for (const x of [-.72, .72]) { box('teak', x - .07, 0, .12, x + .07, 3.4, .26); box('teak', x - .07, 0, 1.62, x + .07, 1.45, 1.76); } box('teak', -.78, 1.25, .12, .78, 1.42, 1.76); rbox('sofa2', -.68, 1.95, .1, .68, 3.35, .3, .09); box('teak', -.79, 3.3, .1, .79, 3.48, .28); };
+  function wc() { lathe('ceramic', 0, 0, 1.2, [[0, 0], [.42, 0], [.38, .5], [.62, 1.1], [.68, 1.3], [.55, 1.34], [.4, 1.2], [0, .8]]); const g = new THREE.CylinderGeometry(.7, .7, .09, 24); g.scale(1, 1, 1.15); g.translate(0, 1.4, 1.2); add('ceramic', g); rbox('ceramic', -.6, .3, 0, .6, 1.4, .7, .1); rbox('ceramic', -.62, 1.4, .02, .62, 2.7, .55, .08); cyl('steel', 0, 2.68, .28, 2.74, .1); rod('steel', [.9, 1.9, .05], [.9, 1.3, .15], .04); blk(-.7, 0, .7, 1.95); }
+  function vanity(w) { const h = w / 2; box('walnut', -h, 1.1, 0, h, 2.6, 1.6); box('granite', -h - .05, 2.6, 0, h + .05, 2.72, 1.7); lathe('ceramic', 0, 2.72, .85, [[0, 0], [.5, 0], [.68, .42], [.62, .42], [.35, .1], [0, .1]], 24); rod('steel', [0, 2.72, .12], [0, 3.5, .12], .05); rod('steel', [0, 3.48, .12], [0, 3.42, .6], .04); box('brass', -h + .08, 3.9, 0, h - .08, 6.6, .06); box('mirror', -h + .14, 3.96, .05, h - .14, 6.54, .08); box('glow', -h + .2, 6.75, .02, h - .2, 6.85, .16); blk(-h, 0, h, 1.7); }
+  function shower() { rod('steel', [0, 3.2, .1], [0, 7, .1], .04); rod('steel', [0, 7, .1], [0, 7, 1.2], .04); cyl('steel', 0, 6.86, 1.2, 6.94, .42, .42, 20); box('steel', -.3, 3.4, 0, .3, 3.6, .18); }
+  function leafy(mat, x, y, z, len, wid, dir, up, droop = 1) { // one bent leaf
+    const n = 6, p = [], pos = [], d = [Math.cos(dir), Math.sin(dir)], s = [-d[1], d[0]];
+    for (let i = 0; i <= n; i++) { const t = i / n, r = len * t * Math.cos(up * (1 - t * .6)), h = len * (Math.sin(up) * t - droop * .55 * t * t), w = wid * Math.sin(PI * Math.min(1, t * .92 + .08)) * .5; p.push([x + d[0] * r, y + h, z + d[1] * r, w]); }
+    for (let i = 0; i < n; i++) { const [a, b, c, w] = p[i], [e, f, g, v] = p[i + 1], A = [a - s[0] * w, b, c - s[1] * w], B = [a + s[0] * w, b, c + s[1] * w], C = [e + s[0] * v, f, g + s[1] * v], D = [e - s[0] * v, f, g - s[1] * v]; pos.push(...A, ...B, ...C, ...A, ...C, ...D); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); add(mat, g);
+  }
+  function plant(kind, x, y, z, s = 1) {
+    if (kind === 'broad') for (let i = 0; i < 15; i++) { const d = i * 2.4, u = rnd(.7, 1.35), l = s * rnd(1.5, 2.6); rod('leaf3', [x, y, z], [x + Math.cos(d) * .25 * s, y + s * .8, z + Math.sin(d) * .25 * s], .025 * s, 4); leafy(i % 3 ? 'leaf3' : 'leaf', x + Math.cos(d) * .15 * s, y + s * rnd(.3, .9), z + Math.sin(d) * .15 * s, l, l * .42, d, u); }
+    if (kind === 'palm') for (let i = 0; i < 13; i++) { const d = i * 2.4 + rnd(.4), L = s * rnd(2.6, 4), u = rnd(1.05, 1.4), q = t => [x + Math.cos(d) * L * t * Math.cos(u * (1 - t * .5)), y + L * (Math.sin(u) * t - .42 * t * t), z + Math.sin(d) * L * t * Math.cos(u * (1 - t * .5))]; for (let k = 0; k < 7; k++) rod('leaf2', q(k / 7), q((k + 1) / 7), .02 * s, 3); for (let k = 2; k < 11; k++) for (const e of [-1, 1]) leafy(i % 2 ? 'leaf' : 'leaf2', ...q(k / 10), s * (1.05 - Math.abs(k - 5) * .09), .1 * s, d + e * .85, .35); }
+    if (kind === 'snake') for (let i = 0; i < 11; i++) { const d = i * 2.4; leafy(i % 2 ? 'leaf3' : 'leaf2', x + Math.cos(d) * .15 * s, y, z + Math.sin(d) * .15 * s, s * rnd(1.8, 2.9), .3 * s, d, 1.42, .05); }
+    if (kind === 'bush') for (let i = 0; i < 46; i++) { const d = i * 2.4, h = rnd(0, 1); leafy(i % 3 ? 'leaf' : 'leaf2', x + Math.cos(d) * .3 * s * (1 - h), y + h * s, z + Math.sin(d) * .3 * s * (1 - h), s * rnd(.6, 1), .3 * s, d, .35 + h * .8, .6); }
+    if (kind === 'flower') { plant('bush', x, y, z, s); for (let i = 0; i < 9; i++) ball(i % 2 ? 'flower' : 'flowerR', x + rnd(-.6, .6) * s, y + rnd(.7, 1.25) * s, z + rnd(-.6, .6) * s, .11 * s, .8, 6); }
+  }
+  const pot = (x, y, z, r, h, mat = 'pot') => { lathe(mat, x, y, z, [[0, 0], [r * .7, 0], [r, h * .92], [r * 1.08, h * .92], [r * 1.08, h], [r * .92, h], [r * .9, h * .88], [0, h * .88]]); cyl('soil', x, y + h * .84, z, y + h * .9, r * .88); };
+  function coconut(x, z, h, lean) { const y = -1.5; let px = x, pz = z; for (let i = 0; i < 12; i++) { const t = (i + 1) / 12, nx = x + lean * t * t, ny = y + h * t; rod('bark', [px, y + h * i / 12, pz], [nx, ny + .08, pz], .5 - .2 * t, 9); px = nx; } for (let i = 0; i < 17; i++) { const d = i * 2.4, L = rnd(8.5, 11), u = rnd(.2, 1.15), q = t => [px + Math.cos(d) * L * t * Math.cos(u * (1 - t * .5)), y + h + L * (Math.sin(u) * t - .62 * t * t), pz + Math.sin(d) * L * t * Math.cos(u * (1 - t * .5))]; for (let k = 0; k < 6; k++) rod('leaf2', q(k / 6), q((k + 1) / 6), .07, 3); for (let k = 2; k < 17; k++) for (const e of [-1, 1]) leafy(k % 2 ? 'leaf' : 'leaf3', ...q(k / 16), 2.7 - Math.abs(k - 7) * .16, .3, d + e * .95, .1, 1); } for (let i = 0; i < 7; i++) ball('leaf2', px + Math.cos(i) * .7, y + h - .7, pz + Math.sin(i) * .7, .45, 1.15, 8); }
+  function lampBrass(x, y, z, s = 1) { lathe('brass', x, y, z, [[0, 0], [.42, 0], [.42, .06], [.3, .14], [.1, .22], [.07, .5], [.14, .56], [.07, .62], [.06, 1.3], [.13, 1.36], [.06, 1.42], [.06, 1.7], [.2, 1.78], [.36, 1.92], [.38, 1.96], [.1, 1.9], [.05, 2.05], [.07, 2.2], [0, 2.4]].map(p => [p[0] * s, p[1] * s]), 18); for (let i = 0; i < 5; i++) { const d = i * PI * .4; const g = new THREE.ConeGeometry(.035 * s, .15 * s, 6); g.translate(x + Math.cos(d) * .32 * s, y + 2.04 * s, z + Math.sin(d) * .32 * s); add('flame', g); } }
+  function car(paint) { // nose toward local +z, centred
+    const ex = (mat, pts, w, y) => { const s = new THREE.Shape(); s.moveTo(...pts[0]); s.splineThru(pts.slice(1).map(p => new THREE.Vector2(...p))); const g = new THREE.ExtrudeGeometry(s, { depth: w - .5, bevelEnabled: true, bevelSize: .22, bevelThickness: .25, bevelSegments: 4, curveSegments: 24 }); g.translate(0, 0, -(w - .5) / 2); g.rotateY(-PI / 2); add(mat, g); };
+    ex(paint, [[-6.6, .9], [-6.75, 1.6], [-6.6, 2.7], [-5.6, 3.05], [-2, 3.05], [2.4, 3.0], [5.2, 2.65], [6.6, 2.1], [6.8, 1.3], [6.4, .75], [0, .7], [-6.2, .75]], 5.7);
+    ex('glassDark', [[-5.6, 2.95], [-4.4, 4.25], [-2.6, 4.72], [-.4, 4.72], [1.2, 4.2], [3, 3.0], [0, 2.9], [-5, 2.9]], 4.9);
+    rbox(paint, -2.15, 4.55, -3.9, 2.15, 4.92, .35, .16); for (const s of [-1, 1]) { tilt(s * 2.3, 3, 2.75, -.93, 0, 0, () => box(paint, -.09, -.1, -.1, .09, 2.35, .12)); box(paint, s * 2.42 - .06, 2.9, -1.35, s * 2.42 + .06, 4.6, -1.05); rbox(paint, s * 2.95 - .28, 3.0, 1.55, s * 2.95 + .28, 3.4, 1.95, .12); rbox('glow', s * 2 - .55, 1.95, 6.3, s * 2 + .55, 2.3, 6.98, .1); rbox('tail', s * 2 - .65, 2.05, -7.03, s * 2 + .65, 2.42, -6.4, .1); }
+    rbox('black', -1.5, 1.15, 6.5, 1.5, 1.75, 7.1, .08); rbox('white', -.8, 1.28, 6.9, .8, 1.6, 7.14, .02); rbox('black', -2.5, .8, -7.06, 2.5, 1.3, -6.4, .1); rbox('white', -.8, 1.5, -7.06, .8, 1.85, -6.8, .02); box('steel', -1, 1.98, -7.03, 1, 2.06, -6.8);
+    for (const [x, z] of [[-1, 4.2], [1, 4.2], [-1, -4.2], [1, -4.2]]) { const g = new THREE.CylinderGeometry(1.08, 1.08, .75, 26); g.rotateZ(PI / 2); g.translate(x * 2.62, 1.08, z); add('tyre', g); const k = new THREE.CylinderGeometry(.72, .72, .8, 5); k.rotateZ(PI / 2); k.translate(x * 2.62, 1.08, z); add('steel', k); }
+    blk(-3, -7, 3, 7, -1.5, 3);
+  }
+  const frame = (w, h, y, mat = 'art') => { box('walnut', -w / 2 - .1, y - .1, 0, w / 2 + .1, y + h + .1, .1); pic(mat, 0, y + h / 2, .11, w, h); };
+
+  // ================= PLOT =================
+  const eastX = z => 67.3 - (z + 5.7) * 3.5 / 78.95, northZ = x => -6.77 + (x + 2.75) * 1.07 / 70.05, E = Math.atan2(-3.5, 78.95);
+  floors.push([-200, -200, 200, 200, -1.5]);
+  flat('earth', -160, -150, 66, 160, -1.62);
+  at(eastX(33), 33, E, () => { flat('earth', 0, -160, 6, 160, -1.6); flat('road', 6, -160, 30, 160, -1.55); flat('earth', 30, -160, 160, 160, -1.6); for (let z = -150; z < 150; z += 14) flat('white', 17.7, z, 18.2, z + 7, -1.53); flat('paver', 0, -37, 6, -21, -1.52); flat('paver', 0, -17, 6, -10.5, -1.52); });
+  flat('paver', -2.75, -6.7, 66.9, 73.2, -1.5);
+  for (const [a, b, c, d] of [[60.2, 38.5, 63.6, 72.5]]) { flat('grass', a, b, c, d, -1.42); box('cream', a - .3, -1.5, b - .3, a, -1.3, d); box('cream', a - .3, -1.5, b - .3, c, -1.3, b); box('cream', a, -1.5, d, c, -1.3, d + .3); }
+  const cw = (a, b, zt = 3.6) => { box('wallOut', -.3, -1.5, a, .3, zt, b); box('accent', -.42, zt, a - .1, .42, zt + .2, b + .1); box('accent', -.34, -1.5, a, .34, -.6, b); for (const y of [1, 2.2]) box('accent', -.32, y, a, .32, y + .08, b); };
+  at(eastX(33), 33, E, () => { // compound wall on the road side, with the two gates
+    const G = [-36.5, -21.5], S = [-15.9, -11.7]; cw(-39.6, G[0]); cw(G[1], S[0]); cw(S[1], 40.2);
+    for (const z of [...G, ...S]) { box('accent', -.65, -1.5, z - .65, .65, 5, z + .65); box('cream', -.8, 5, z - .8, .8, 5.25, z + .8); rbox('glow', -.3, 5.25, z - .3, .3, 5.85, z + .3, .1); }
+    const leaf = (z0, z1) => { box('iron', -.1, -1.25, z0, .1, -1.05, z1); box('iron', -.1, 3.9, z0, .1, 4.1, z1); for (const z of [z0, z1 - .2]) box('iron', -.1, -1.25, z, .1, 4.1, z + .2); for (let y = -.85; y < 3.7; y += .62) box('teak', -.06, y, z0 + .2, .06, y + .44, z1 - .2); };
+    leaf(G[0] + .75, (G[0] + G[1]) / 2 - .05); leaf((G[0] + G[1]) / 2 + .05, G[1] - .75);
+    at(-.3, S[1] - .7, -PI / 2, () => leaf(0, 2.75)); // small gate stands open
+    for (const [a, b] of [[-40, S[0] + .65], [S[1] - .65, 40.3]]) for (let z = a; z < b - .01; z += Math.min(4, b - z)) blk(-.4, z, .4, Math.min(z + 4, b), -1.5, 4);
+    at(-.68, S[0], -PI / 2, () => pic('sign', 0, 3, 0, 1.1, .7)); at(.68, S[0], PI / 2, () => pic('sign', 0, 3, 0, 1.1, .7));
+  });
+  at(32.3, -6.35, Math.atan2(1.07, 70.05) * -1, () => { box('wallOut', -35, -1.5, -.3, 34.6, 3.6, 0); box('accent', -35, 3.6, -.4, 34.6, 3.8, .1); }); blocks.push([-3, -7.2, 67, -6.0, -1.5, 4]);
+  box('wallOut', -3.2, -1.5, -6.9, -2.75, 3.6, 73.6); blocks.push([-3.2, -7, -2.75, 74, -1.5, 4]); box('wallOut', -3.2, -1.5, 73.25, 64, 3.6, 73.7); blocks.push([-3.2, 73.25, 64, 73.7, -1.5, 4]);
+  for (let z = 40.4; z < 71; z += 3.1) plant(z % 2 > 1 ? 'flower' : 'bush', eastX(z) - 1.5, -1.42, z, 1.25);
+  roof = 1; coconut(62, 42, 26, 3); roof = 0; coconut(82, 58, 30, 3); coconut(-9, 20, 32, -3); coconut(-12, 60, 27, 2);
+  { // kolam in front of the steps
+    const g = new THREE.PlaneGeometry(6, 6); g.rotateX(-PI / 2); g.translate(52.2, -1.485, 19.2); add('kolam', g);
+  }
+
+  // ================= SHELL =================
+  const roomFloor = (m, a, b, c, d) => { flat(m, a, b, c, d, 0); };
+  floors.push([0, 7, 12.5, 70.5, 0], [12.5, 16.6, 41.75, 70.5, 0], [41.75, 48, 42.8, 52, -.75], [35, 16.5, 46, 35, 0], [46, 17.25, 47, 34.2, -.5], [47, 17.25, 48, 34.2, -1], [0, -6, 48, 16.5, -1], [.75, -6, 4.87, 6.75, -1]);
+  box('granite', 41.75, -1.5, 48, 42.8, -.75, 52); floors.push([4.87, 0, 12.5, 7.1, 0]);
+  roomFloor('tile', .75, 13.85, 11.75, 39.25); roomFloor('tile', 11.75, 17.25, 34.5, 34.2); roomFloor('tile', 7.16, 35, 38.1, 52); roomFloor('tile', 30, 34.2, 34.5, 35); roomFloor('tile', 8.3, 39.25, 11.3, 40); roomFloor('tile', .75, 52.75, 11.75, 69.75);
+  roomFloor('tile', 11.75, 52, 23.5, 58); roomFloor('tile', 12.5, 58, 24.25, 69.75); roomFloor('tile', 31, 52, 41, 69.75); roomFloor('tile', 34.5, 17.6, 35.25, 20.7); roomFloor('tile', 38.1, 48.5, 38.85, 51.8);
+  roomFloor('bathFloor', .75, 7.1, 11.75, 13.85); roomFloor('bathFloor', .75, 40, 6.77, 52.75); roomFloor('bathFloor', 24.25, 58.75, 30.25, 69.75); roomFloor('bathFloor', 4.87, .75, 11.75, 6.75);
+  roomFloor('sitTile', 35.25, 16.5, 46, 34.2); roomFloor('sitTile', 38.85, 34.2, 46, 35); roomFloor('sitTile', 38.85, 35, 41.75, 52);
+  box('granite', 46, -1.5, 16.5, 47, -.5, 35); box('granite', 47, -1.5, 16.5, 48, -1, 35); box('granite', 45.94, -.06, 16.45, 46.06, .015, 35);
+  // plinth
+  box('accent', 0, -1.5, 7.1, .02, 0, 70.5); box('accent', 4.87, -1.5, 0, 12.5, -.01, .02); box('accent', 12.48, -1.5, 0, 12.52, 0, 16.5); box('accent', 12.5, -1.5, 16.48, 46, -.01, 16.5); box('accent', 41.75, -1.5, 35, 41.77, -.01, 70.5); box('accent', 41.75, -1.5, 34.98, 46, -.01, 35); box('accent', 0, -1.5, 70.48, 41.75, 0, 70.52); box('accent', 4.85, -1.5, 0, 4.87, 0, 6.75); box('accent', .75, -1.5, 6.73, 4.87, 0, 6.75);
+  flat('paver', 0, -5.77, 48, 16.5, -1); box('cream', 47.9, -1.5, -5.77, 48.15, -.98, 16.5); poly('paver', [[48.1, -4], [51, -4], [51, 13], [48.1, 13]], -1.5, -1.47); tilt(48.1, -1, 4.5, 0, 0, -.17, () => box('paver', 0, -.05, -8, 3, 0, 8)); floors.push([48, -3.5, 49, 12.5, -1.17], [49, -3.5, 50, 12.5, -1.34]);
+
+  wall('z', 0, 70.5, 0, .75, [[8.55, 11.55, 5, 7], [22.7, 27.7, 3, 7], [46.2, 50.2, 5, 7], [53.4, 57.4, 3, 7]], -1);
+  wall('x', 4.87, 12.5, 0, .75, [[6.65, 9.7, 5, 7]], -1); wall('z', .75, 6.75, 4.87, 5.25, [[1.05, 3.55, 0, 7]]); wall('x', .75, 11.75, 6.75, 7.1, [], -1);
+  wall('z', .75, 39.25, 11.75, 12.5, [], -1); wall('x', .75, 11.75, 13.1, 13.85, [[9.15, 11.65, 0, 7]]); wall('x', .75, 11.75, 21.9, 22.27, [[8.95, 11.73, 0, 7.5]]);
+  wall('x', .75, 18.1, 39.25, 40, [[8.3, 11.3, 0, 7]]); wall('z', 40, 52, 6.77, 7.16); wall('x', .75, 12.5, 52, 52.75, [[4.1, 6.65, 0, 7]]); blocks.push([12.5, 52, 19.15, 52.3, 0, 11]);
+  wall('z', 52.75, 69.75, 11.75, 12.5, [[53.2, 56.2, 0, 7]]);
+  wall('x', 12.5, 35.25, 16.5, 17.25, [[13.4, 17.45, 3, 7], [24.5, 28.5, 3, 7]], -1);
+  wall('z', 17.25, 34.2, 34.5, 35.25, [[17.6, 20.9, 0, 7.6], [25.7, 33.7, 2.4, 7.2]]);
+  wall('x', 12.5, 30, 34.2, 35); wall('x', 34.5, 41.75, 34.2, 35); wall('z', 35, 39.25, 17.75, 18.1, [[35.5, 38.75, 0, 7.3]]);
+  wall('z', 35, 52, 38.1, 38.85, [[35.6, 41.6, 3, 7], [48.5, 51.8, 0, 7]]);
+  wall('x', 23.5, 31, 52, 52.75, [[25.8, 28.8, 0, 7]]); wall('x', 35, 41.75, 52, 52.75);
+  wall('z', 52.75, 69.75, 23.5, 24.25, [[62, 64.5, 0, 7]]); wall('x', 12.5, 31, 58, 58.75, [[20, 23, 0, 7]]);
+  wall('z', 52.75, 69.75, 30.25, 31); wall('z', 52.75, 69.75, 41, 41.75, [[54.4, 58.3, 3.6, 7]], -1);
+  wall('x', .75, 41.75, 69.75, 70.5, [[19.15, 23.2, 3, 7], [25.2, 28.8, 5, 7], [34.1, 38, 3.6, 7]], -1);
+  box('wall', 30, 9.2, 34.2, 34.5, H, 35); box('wall', 31, 8, 52, 35, H, 52.75); box('wall', 12.48, 9, 52, 23.5, H, 52.75);
+  blocks.push([25.8, 52, 28.8, 52.75, 0, 7]);
+  // feature walls (thin panels on the wall face)
+  box('sage', .75, 0, 27.7, .78, H, 39.25); box('sage', .75, 0, 22.3, .78, 3, 27.7); box('sage', .75, 7, 22.3, .78, H, 27.7); box('sage', .75, 3, 22.3, .78, 7, 22.7); box('clay', .75, 0, 52.75, .78, 11, 53.4); box('clay', .75, 0, 57.4, .78, H, 69.7); box('clay', .75, 0, 53.4, .78, 3, 57.4); box('clay', .75, 7, 53.4, .78, H, 57.4);
+  box('blue', 12.5, 0, 58.75, 12.53, H, 69.75);
+  // (sage panel leaves the window clear)
+  // bathroom wall tiles, 7 ft high
+  const tileBath = (x0, z0, x1, z1, gaps) => { const t = .03, seg = (ax, a, b, w0, w1, holes) => { let p = a; for (const [c, d, y0, y1] of holes) { box2('bathTile', ax, p, c, w0, w1, 0, 7.2); box2('bathTile', ax, c, d, w0, w1, 0, y0); box2('bathTile', ax, c, d, w0, w1, y1, 7.2); p = d; } box2('bathTile', ax, p, b, w0, w1, 0, 7.2); }; seg('x', x0, x1, z0, z0 + t, gaps.n || []); seg('x', x0, x1, z1 - t, z1, gaps.s || []); seg('z', z0, z1, x0, x0 + t, gaps.w || []); seg('z', z0, z1, x1 - t, x1, gaps.e || []); };
+  tileBath(.75, 7.1, 11.75, 13.1, { s: [[9.15, 11.65, 0, 7]], w: [[8.55, 11.55, 5, 7]] }); tileBath(.75, 40, 6.77, 52, { s: [[4.1, 6.65, 0, 7]], w: [[46.2, 50.2, 5, 7]] }); tileBath(24.25, 58.75, 30.25, 69.75, { w: [[62, 64.5, 0, 7]], s: [[25.2, 28.8, 5, 7]] }); tileBath(5.25, .75, 11.75, 6.75, { n: [[6.65, 9.7, 5, 7]], w: [[1.05, 3.55, 0, 7]] });
+
+  // columns
+  for (const [a, b, c, d] of [[0, -5.77, .75, -4.6], [11.75, -5.77, 13, -5], [28.8, -5.77, 30, -5], [46.8, -5.77, 48, -5], [46.8, 16.5, 48, 17.25], [46.8, 34.2, 48, 35], [58.05, -5.77, 59.25, -5], [58.05, 16.5, 59.25, 17.25], [58.05, 34.2, 59.25, 35]]) { box('accent', a, -1.5, b, c, .8, d); box('wallOut', a, .8, b, c, H, d); blocks.push([a, b, c, d, -1.5, H]); }
+  // beams round the car porch and sit-out
+  box('wallOut', 0, 9.7, -5.77, 48, H, -5); box('wallOut', 47.2, 9.7, -5, 48, H, 35); box('wallOut', 0, 9.7, -5, .75, H, 0); box('wallOut', 41.75, 9.7, 34.2, 47.2, H, 35); box('wallOut', 35.25, 9.7, 16.5, 47.2, H, 17.25);
+
+  // longer roof in front of the sit-out, up to the line of the outer kitchen's road-side wall
+  box('wallOut', 58.45, 9.7, -5.77, 59.25, H, 35); box('wallOut', 48, 9.7, -5.77, 58.45, H, -5); for (const z of [0, 6, 12]) light(53.5, z, 26); box('wallOut', 48, 9.7, 16.5, 58.45, H, 17.25); box('wallOut', 48, 9.7, 34.2, 58.45, H, 35);
+  at(54.4, 28, 0, () => car('carC'), -1.5);
+  for (const z of [22.5, 28, 33]) light(53.5, z, 26);
+
+  // skirting
+  const sk = (ax, a, b, f, d) => box2('skirt', ax, a, b, d > 0 ? f : f - .05, d > 0 ? f + .05 : f, 0, .33);
+  sk('x', 12.5, 34.5, 17.25, 1); sk('z', 20.9, 34.2, 34.5, -1); sk('x', 12.5, 30, 34.2, -1); sk('z', 17.25, 34.2, 12.5, 1); sk('x', 18.1, 30, 35, 1); sk('z', 35, 48.5, 38.1, -1); sk('z', 22.27, 39.25, .78, 1); sk('z', 22.27, 39.25, 11.75, -1); sk('x', .75, 8.3, 39.25, -1); sk('z', 56.2, 67, 11.75, -1); sk('z', 58.75, 69.75, 12.53, 1); sk('x', 12.5, 20, 58.75, 1); sk('z', 58.75, 62, 23.5, -1); sk('z', 64.5, 69.75, 23.5, -1); sk('x', 12.5, 24, 69.75, -1); sk('x', 12.5, 20, 58, -1); sk('z', 52.75, 58, 23.5, -1); sk('x', 23.5, 25.8, 52, -1); sk('x', 28.8, 31, 52, -1); sk('z', 53, 69, 31, 1);
+
+  // windows
+  win('z', 8.55, 11.55, 0, .75, 5, 7); win('z', 22.7, 27.7, 0, .75, 3, 7, 3); win('z', 46.2, 50.2, 0, .75, 5, 7); win('z', 53.4, 57.4, 0, .75, 3, 7);
+  win('x', 6.65, 9.7, 0, .75, 5, 7); win('x', 13.4, 17.45, 16.5, 17.25, 3, 7); win('x', 24.5, 28.5, 16.5, 17.25, 3, 7); win('z', 25.7, 33.7, 34.5, 35.25, 2.4, 7.2, 4, 'teak');
+  win('z', 35.6, 41.6, 38.1, 38.85, 3, 7, 3); win('z', 54.4, 58.3, 41, 41.75, 3.6, 7); win('x', 19.15, 23.2, 69.75, 70.5, 3, 7); win('x', 25.2, 28.8, 69.75, 70.5, 5, 7); win('x', 34.1, 38, 69.75, 70.5, 3.6, 7);
+  // doors
+  door('z', 17.6, 20.9, 34.5, 35.25, 0, -1, 'teak', 7.6); // main door
+  box('teak', 34.35, 7.6, 17.3, 35.42, 8.05, 21.2); box('brass', 35.42, 7.7, 17.6, 35.45, 7.95, 20.9);
+  door('x', 8.3, 11.3, 39.25, 40, 1, -1, 'walnut'); door('x', 9.15, 11.65, 13.1, 13.85, 1, -1, 'walnut'); door('x', 4.1, 6.65, 52, 52.75, 1, -1, 'walnut'); door('z', 53.2, 56.2, 11.75, 12.5, 0, -1, 'walnut'); door('x', 20, 23, 58, 58.75, 1, 1, 'walnut'); door('z', 62, 64.5, 23.5, 24.25, 1, -1, 'walnut'); door('z', 1.05, 3.55, 4.87, 5.25, 0, 1, 'walnut');
+  // pooja double door, back double door
+  for (const [a, b, w0, w1, m, h] of [[35.5, 38.75, 17.75, 18.1, 'teak', 7.3], [48.5, 51.8, 38.1, 38.85, 'teak', 7]]) { const f = .18; box(m, w0 - .06, 0, a, w1 + .06, h, a + f); box(m, w0 - .06, 0, b - f, w1 + .06, h, b); box(m, w0 - .06, h - f, a, w1 + .06, h, b); const L = (b - a) / 2 - f, s = m === 'teak' && w0 < 20 ? [w1 + .06, w1 + .06 + L] : [w0 - .06 - L, w0 - .06]; for (const z of [a + f, b - f - .12]) { box(m, s[0], .04, z, s[1], h - .2, z + .12); for (let y = 1; y < h - 1; y += 1.1) ball('brass', (s[0] + s[1]) / 2, y, z + (z < (a + b) / 2 ? .14 : 0), .07); } }
+  // mango-leaf thoranam over the main door
+  for (let i = 0; i < 13; i++) { const z = 17.7 + i * .26; leafy('leaf', 35.5, 7.62, z, .75, .26, 0, -1.45, .1); ball('flower', 35.52, 7.62, z + .13, .08, 1, 6); }
+
+  // roof slab with the open-to-sky opening above the stair garden
+  roof = 1;
+  const slab = (a, b, c, d) => { ceilP('ceil', a, b, c, d, H); flat('cream', a, b, c, d, 11.5); };
+  slab(0, -5.77, 48, 35); slab(48, -5.77, 59.25, 35); slab(0, 35, 7.16, 70.5); slab(7.16, 35, 41.75, 40); slab(19.15, 40, 41.75, 52); slab(7.16, 52, 41.75, 70.5); slab(16.15, 40, 19.15, 43.5);
+  const edge = (x0, z0, x1, z1) => { box('wallOut', x0, 11, z0, x1, 14.3, z1); box('accent', x0 - .12, 14.3, z0 - .12, x1 + .12, 14.5, z1 + .12); };
+  edge(0, -5.77, 59.25, -5.37); edge(58.85, -5.77, 59.25, 35); edge(41.75, 34.6, 59.25, 35); edge(41.35, 35, 41.75, 70.5); edge(0, 70.1, 41.75, 70.5); edge(0, -5.77, .4, 70.5);
+  box('accent', 59.25, 10.9, -5.8, 59.37, 11.6, 35.05); for (let z = 17.6; z < 34; z += .55) box('teak', 59.23, 11.7, z, 59.35, 14.2, z + .3);
+  // stair shaft above the ground floor
+  box('wall', 7.16, H, 40, 7.2, 21, 52); box('wall', 6.5, 11.5, 39.25, 7.16, 21.4, 52.75); box('wall', 7.16, H, 39.25, 19.8, 21.4, 40); box('wall', 7.16, H, 52, 19.8, 21.4, 52.75); box('wall', 19.15, 11.5, 40, 19.8, 21.4, 52); box('wall', 16.1, 11, 43.5, 19.15, 11.5, 43.62);
+  for (let x = 8; x < 19; x += 1.55) box('teak', x, 20.7, 40, x + .22, 21.3, 52); box('glass', 7.16, 21.35, 40, 19.15, 21.42, 52);
+  box('walnut', 19.08, 11.5, 40.3, 19.14, 18.5, 43.2);
+  roof = 0; blocks.push([19.15, 40, 19.8, 52, 11.5, 20], [16.1, 43.5, 19.15, 43.8, 11.5, 15]); floors.push([16.15, 40, 19.15, 43.5, 11.5]);
+
+  // ================= STAIR + GARDEN =================
+  const T = .55, step = (n, pts) => { const y = n * .5; poly('wall', pts, y - T, y - .1); poly('teak', pts, y - .1, y); const xs = pts.map(p => p[0]), zs = pts.map(p => p[1]); if (pts.length === 4) floors.push([Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs), y, 1]); else floors.push([Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs), y, 1, pts]); };
+  const R = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
+  for (let i = 1; i <= 8; i++) step(i, R(19.15 - i, 48.5, 20.15 - i, 52));
+  step(9, [[11.15, 48.5], [11.15, 52], [7.16, 52]]); step(10, [[11.15, 48.5], [7.16, 52], [7.16, 48.5]]);
+  for (let i = 11; i <= 15; i++) step(i, R(7.16, 48.5 - (i - 10), 11.15, 49.5 - (i - 10)));
+  step(16, [[11.15, 43.5], [7.16, 43.5], [7.16, 40]]); step(17, [[11.15, 43.5], [7.16, 40], [11.15, 40]]);
+  for (let i = 18; i <= 22; i++) step(i, R(11.15 + i - 18, 40, 12.15 + i - 18, 43.5));
+  // railing on the garden side: brass handrail, slim posts, glass
+  const rail = (a, b) => { rod('teak', [a[0], a[1] + 2.9, a[2]], [b[0], b[1] + 2.9, b[2]], .09, 10); const n = Math.max(1, Math.round(Math.hypot(a[0] - b[0], a[2] - b[2]) / 1)); for (let i = 0; i <= n; i++) { const t = i / n, p = a.map((v, k) => v + (b[k] - v) * t); rod('iron', [p[0], p[1], p[2]], [p[0], p[1] + 2.9, p[2]], .035); } };
+  rail([19, .5, 52.08], [12.6, 3.7, 52.08]); rail([19, .5, 48.6], [11.2, 4.2, 48.6]); rail([11.05, 5.2, 48.4], [11.05, 7.7, 43.6]); rail([11.2, 9, 43.4], [16.1, 11.5, 43.4]); roof = 1; rail([16.15, 11.5, 43.55], [19.1, 11.5, 43.55]); roof = 0;
+  // garden bed
+  box('cream', 11.3, 0, 44.6, 17.6, .55, 44.85); box('cream', 11.3, 0, 48.1, 17.6, .55, 48.35); box('cream', 17.35, 0, 44.85, 17.6, .55, 48.1); box('cream', 11.3, 0, 44.85, 11.55, .55, 48.1); flat('pebble', 11.5, 44.8, 17.4, 48.15, .4); blk(11.3, 44.6, 17.6, 48.35, 0, 2);
+  for (let i = 0; i < 90; i++) ball(i % 4 ? 'pebble' : 'potW', rnd(11.7, 17.2), .42, rnd(45, 48), rnd(.08, .17), .6, 6);
+  plant('palm', 12.8, .4, 46.6, 1.35); plant('broad', 14.7, .4, 46.9, .95); plant('snake', 16.6, .4, 47.4, .8); plant('bush', 16.5, .4, 45.7, .75); plant('broad', 13.9, .4, 45.6, .6); plant('snake', 11.95, .4, 45.4, .7); plant('flower', 15.5, .4, 45.5, .55);
+
+  // ================= CAR PORCH, WASH, OUTER TOILET =================
+  at(31, 0, PI / -2, () => { car('carA'); }, -1); at(31, 10.6, PI / -2, () => { car('carB'); }, -1);
+  at(2.8, 6.6, PI, () => { rbox('white', -1.1, -1, .1, 1.1, 1.9, 2.1, .06); const g = new THREE.CylinderGeometry(.68, .68, .08, 28); g.rotateX(PI / 2); g.translate(0, .45, 2.12); add('steel', g); const k = new THREE.CylinderGeometry(.54, .54, .1, 28); k.rotateX(PI / 2); k.translate(0, .45, 2.13); add('glassDark', k); blk(-1.1, 0, 1.1, 2.1, -1, 2); });
+  at(8, .78, 0, wc); at(7.6, 6.72, PI, () => vanity(1.8)); at(11.72, 2.6, -PI / 2, shower); flat('wetTile', 9.23, .78, 11.72, 6.72, .015); box('granite', 9.07, 0, .75, 9.33, .16, 6.75); box('glass', 9.17, .16, .78, 9.23, 6.8, 4); for (const [a, b, y0, y1] of [[.78, 4, 6.8, 6.92], [.78, 4, .16, .26], [.78, .88, .16, 6.9], [3.9, 4, .16, 6.9]]) box('iron', 9.15, y0, a, 9.25, y1, b); blocks.push([9.1, .78, 9.3, 4, 0, 7]);
+  light(20, 1, 34); light(20, 11, 34); light(38, 1, 34); light(38, 11, 34); light(6, -3, 14); light(8.5, 4, 14);
+
+  // washing stone, inside the building line so the gap to the compound walls stays free
+  box('cream', 1.1, -1, -4.5, 1.5, 1.35, -2.4); box('cream', 3.7, -1, -4.5, 4.1, 1.35, -2.4); tilt(2.6, 1.35, -3.45, .1, 0, 0, () => { rbox('washStone', -1.65, 0, -1.15, 1.65, .35, 1.15, .06); for (let i = -4; i < 5; i++) box('granite', -1.3, .345, i * .19 - .02, 1.3, .362, i * .19 + .02); });
+  blk(.95, -4.6, 4.25, -2.3, -1, 2); box('cream', .7, -1, -4.62, 4.9, -.72, -4.5); box('cream', 4.8, -1, -4.5, 4.92, -.72, -.3); flat('bathFloor', .3, -4.5, 4.8, -.2, -.97);
+  box('bathTile', 0, -1, -4.6, .3, 2.6, -1.9); box('accent', -.03, 2.6, -4.6, .33, 2.72, -1.87); blocks.push([0, -4.6, .3, -1.9, -1, 3]);
+  rod('steel', [.42, -1, -2.6], [.42, 2.1, -2.6], .05); rod('steel', [.42, 2.05, -2.6], [.85, 2.05, -2.6], .05); rod('steel', [.85, 2.07, -2.6], [.85, 1.8, -2.6], .045); lathe('blueP', 4.3, -.97, -1.2, [[0, 0], [.42, 0], [.52, .95], [.56, .95], [.45, .03], [0, .06]]); cyl('steel', 2.6, -.97, -1.1, -.955, .18);
+
+  // ================= SIT-OUT =================
+  at(38.6, 29.6, PI / 2, () => { // wooden swing (oonjal)
+    rbox('teak', -3.2, 1.45, -.2, 3.2, 1.7, 2.1, .08); for (const x of [-3, 3]) { box('teak', x - .12, 1.7, -.1, x + .12, 3.6, .1); box('teak', x - .1, 2.5, 0, x + .1, 2.65, 1.9); box('teak', x - .1, 1.7, 1.75, x + .1, 2.55, 1.95); for (const z of [0, 1.85]) { for (let y = 2.6; y < 10.9; y += .2) { const g = new THREE.TorusGeometry(.085, .022, 5, 8); if (Math.round(y * 5) % 2) g.rotateY(PI / 2); g.translate(x, y + .1, z); add('brass', g); } ball('brass', x, 2.65, z, .13); cyl('brass', x, 10.85, z, 11, .2); } }
+    box('teak', -3, 3.4, -.09, 3, 3.65, .09); box('teak', -3, 2.1, -.07, 3, 2.25, .07); for (let x = -2.7; x < 2.8; x += .45) cyl('teak', x, 2.2, 0, 3.45, .06, .06, 8); rbox('mustard', -2.9, 1.7, .1, 2.9, 2, 2, .14); tilt(-2.2, 2, .35, -.25, 0, 0, () => rbox('rust', -.6, 0, 0, .6, 1.1, .35, .17)); tilt(2.2, 2, .35, -.25, 0, 0, () => rbox('green', -.6, 0, 0, .6, 1.1, .35, .17)); blk(-3.2, -.2, 3.2, 2.1);
+  });
+  pot(36.3, 0, 22.2, .75, 1.5); plant('broad', 36.3, 1.3, 22.2, 1); pot(45, 0, 33.3, .75, 1.5); plant('palm', 45, 1.3, 33.3, .9); pot(45, 0, 17.9, .6, 1.2, 'potW'); plant('snake', 45, 1, 17.9, .9); blk(35.6, 21.5, 37, 22.9); blk(44.3, 32.6, 45.7, 34);
+  light(41, 21, 30); light(41, 29.5, 30); light(40.3, 43, 14);
+
+  // ================= HALL: 3+3+3 sofas, teapoy, TV =================
+  at(20.3, 19.6, 0, () => sofa(3)); at(13, 27.2, PI / 2, () => sofa(3)); at(28.2, 27.2, -PI / 2, () => sofa(3));
+  flat('rug', 15.4, 22.6, 25.8, 31.2, .02);
+  at(20.5, 27.1, 0, () => { rbox('walnut', -2.2, 1.15, -1.2, 2.2, 1.35, 1.2, .08); box('walnut', -2, .35, -1, 2, .47, 1); for (const x of [-2, 2]) for (const z of [-1, 1]) cyl('brass', x, 0, z, 1.2, .07); lathe('brass', .9, 1.35, 0, [[0, 0], [.35, 0], [.6, .22], [.55, .24], [.3, .06], [0, .06]]); for (let i = 0; i < 6; i++) ball(i % 2 ? 'flower' : 'flowerR', .9 + Math.cos(i) * .28, 1.52, Math.sin(i) * .28, .13, .7, 7); box('cream', -1.4, 1.35, -.5, -.4, 1.48, .3); box('indigo', -1.3, 1.48, -.4, -.45, 1.57, .25); blk(-2.2, -1.2, 2.2, 1.2); });
+  at(20.5, 34.2, PI, () => { // TV unit
+    box('walnut', -5.6, 0, 0, 5.6, 9, .12); for (let x = -5.5; x < -3.35; x += .24) box('teak', x, .1, .12, x + .13, 8.9, .22); for (let x = 3.4; x < 5.5; x += .24) box('teak', x, .1, .12, x + .13, 8.9, .22); box('cream', -3.2, 2, .12, 3.2, 8.4, .2); box('oak', -5, .55, .1, 5, 1.75, 1.6); for (let i = 0; i < 4; i++) { box('cream', -4.94 + i * 2.5, .6, 1.6, -2.56 + i * 2.5, 1.7, 1.64); } box('black', -2.55, 3.1, .2, 2.55, 6.05, .34); pic('tv', 0, 4.575, .345, 4.96, 2.8); box('glow', -3.2, 8.4, .1, 3.2, 8.48, .2); box('black', -1.6, 1.75, .7, 1.6, 2, 1.1); lampBrass(-4.2, 1.75, .85, .6); pot(4.3, 1.75, .85, .35, .6, 'potW'); plant('snake', 4.3, 2.25, .85, .55); blk(-5.6, 0, 5.6, 1.7);
+  });
+  curtain('x', 13.4, 17.45, 17.25, 1, .3, 8); curtain('x', 24.5, 28.5, 17.25, 1, .3, 8); curtain('z', 25.7, 33.7, 34.5, -1, .3, 8);
+  at(20.9, 17.3, 0, () => frame(3.4, 2.2, 4.4)); pot(14.6, 0, 19, .7, 1.4, 'potW'); plant('snake', 14.6, 1.2, 19, .85); blk(13.9, 18.3, 15.3, 19.7); pot(13.6, 0, 33, .6, 1.2); plant('snake', 13.6, 1, 33, .9);
+  // tray ceiling with a warm strip
+  roof = 1;
+  for (const [a, b, c, d] of [[14, 18.7, 33, 19.9], [14, 31.6, 33, 32.8], [14, 19.9, 15.2, 31.6], [31.8, 19.9, 33, 31.6]]) box('ceil', a, 10.55, b, c, 10.75, d); for (const [a, b, c, d] of [[15.1, 19.8, 31.9, 19.95], [15.1, 31.55, 31.9, 31.7], [15.05, 19.8, 15.2, 31.7], [31.8, 19.8, 31.95, 31.7]]) box('glow', a, 10.78, b, c, 10.84, d);
+  for (const [x, z] of [[18, 23], [24, 23], [29.5, 23], [18, 29], [24, 29], [29.5, 29]]) light(x, z, 26); light(33.2, 26, 14);
+  at(23.5, 25.8, 0, () => { cyl('brass', 0, 9.6, 0, 11, .05); cyl('brass', 0, 9.5, 0, 9.75, .3); for (let i = 0; i < 4; i++) { const a = i * PI / 2 + .4; tilt(0, 9.55, 0, 0, a, .06, () => box('walnut', .3, -.03, -.25, 2.3, .02, .25)); } });
+
+  roof = 0;
+  // ================= DINING: 10 seats =================
+  at(28.4, 43.6, PI / 2, () => { rbox('walnut', -1.8, 2.3, -4.35, 1.8, 2.5, 4.35, .07); for (const z of [-3, 3]) { box('walnut', -1, 0, z - .2, 1, .2, z + .2); box('walnut', -.3, .2, z - .2, .3, 2.3, z + .2); } box('walnut', -.1, 1, -3, .1, 1.3, 3); rbox('rust', -.5, 2.5, -3.2, .5, 2.52, 3.2, .01); lathe('brass', 0, 2.52, 0, [[0, 0], [.4, 0], [.75, .3], [.7, .32], [.35, .08], [0, .08]]); for (let i = 0; i < 7; i++) ball(i % 3 ? 'flower' : 'leaf2', Math.cos(i * 2.4) * .3, 2.8, Math.sin(i * 2.4) * .3, .2, 1, 8);
+    for (let i = 0; i < 4; i++) for (const s of [-1, 1]) at(s * 2.75, -3.05 + i * 2.03, -s * PI / 2, chair); at(0, -5.75, 0, chair); at(0, 5.75, PI, chair); const pl = (x, z) => lathe('ceramic', x, 2.5, z, [[0, .02], [.3, .02], [.48, .08], [.46, .1], [.28, .05], [0, .05]], 18); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) pl(s * 1.2, -3.05 + i * 2.03); pl(0, -3.75); pl(0, 3.75); blk(-2.7, -5.6, 2.7, 5.6);
+    for (const z of [-2.6, 0, 2.6]) { rod('iron', [0, 7, z], [0, 11, z], .015, 4); lathe('brass', 0, 6.4, z, [[.5, 0], [.42, .3], [.12, .6], [.06, .7]]); ball('glow', 0, 6.5, z, .16, 1, 10); } });
+  curtain('z', 35.6, 41.6, 38.1, -1, .3, 7.9); at(24.5, 35.02, 0, () => frame(3.6, 2.4, 4.2)); at(37.9, 45.1, -PI / 2, () => { box('oak', -2.3, .4, 0, 2.3, 3, 1.5); for (let i = 0; i < 4; i++) box('cream', -2.25 + i * 1.14, .45, 1.5, -1.17 + i * 1.14, 2.9, 1.54); box('granite', -2.35, 3, 0, 2.35, 3.1, 1.6); lathe('ceramic', -.1, 3.1, .8, [[0, 0], [.5, 0], [.7, .4], [.65, .4], [.4, .08], [0, .08]]); rod('steel', [-.1, 3.1, .12], [-.1, 3.85, .12], .045); rod('steel', [-.1, 3.83, .12], [-.1, 3.8, .55], .04); box('brass', -1.3, 4.3, 0, 1.1, 7, .05); box('mirror', -1.24, 4.36, .05, 1.04, 6.94, .07); blk(-2.3, 0, 2.3, 1.6); });
+  for (const [x, z] of [[21.5, 38], [33.5, 38], [21.5, 45.5], [33.5, 47], [27.3, 41], [27.3, 47.5]]) light(x, z, 24); light(18.5, 55.4, 20); light(14.5, 41.7, 9, 8.2, 0);
+
+  // ================= POOJA =================
+  at(12.52, 37.12, PI / 2, () => { box('teak', -2.05, 0, 0, 2.05, 8.2, .1); for (let i = 0; i < 3; i++) box('cream', -2.05, 0, .1, 2.05, 2.4 - i * .55, 1.2 + i * .45); pic('om', 0, 4.9, .115, 2.3, 2.3); lampBrass(-1.45, 1.3, 1.85, .95); lampBrass(1.45, 1.3, 1.85, .95); for (const x of [-1.9, 1.9]) cyl('teak', x, 0, 2.2, 8.2, .11); box('teak', -2.05, 7.4, .1, 2.05, 7.7, .4); for (let i = 0; i < 26; i++) { const t = i / 25 * 2 - 1; ball(i % 4 ? 'flower' : 'flowerR', t * 1.6, 6.75 - (1 - t * t) * .75, .35, .1, 1, 6); } lathe('brass', 0, 2.4, .7, [[0, 0], [.4, 0], [.55, .1], [0, .08]]); for (let i = 0; i < 6; i++) ball('flowerR', Math.cos(i) * .25, 2.55, .7 + Math.sin(i) * .25, .1, .8, 6); lathe('brass', .8, 2.4, .7, [[0, 0], [.2, 0], [.26, .2], [.14, .36], [.18, .45]]); blk(-2.05, 0, 2.05, 2.1); });
+  light(16, 37.1, 11);
+
+  // ================= LIFT =================
+  flat('sitTile', 24.25, 52.75, 30.25, 58, 0); light(27.2, 55.2, 16);
+  box('oak', 24.7, 0, 57.4, 29.8, 7.5, 57.5); rod('brass', [25.2, 3, 57.2], [29.3, 3, 57.2], .06, 8);
+  box('steel', 25.8, 0, 52.05, 26, 7, 52.7); box('steel', 28.6, 0, 52.05, 28.8, 7, 52.7); box('steel', 25.8, 6.8, 52.05, 28.8, 7, 52.7); box('steel', 26, 0, 52.35, 27.28, 6.8, 52.45); box('steel', 27.32, 0, 52.35, 28.6, 6.8, 52.45); box('black', 29.15, 3.6, 51.95, 29.5, 4.5, 52); cyl('glow', 29.32, 4.05, 51.94, 4.15, .06); box('granite', 25.5, 7, 51.95, 29.1, 7.4, 52);
+
+  // wet area: darker non-slip floor with a kerb and a framed glass screen; a..b is the glass, the rest of the line is the way in
+  const wetArea = (x0, z0, x1, z1, ax, at0, a, b) => { flat('wetTile', x0 + .03, z0 + .03, x1 - .03, z1 - .03, .015); ax === 'z' ? box('granite', at0 - .13, 0, z0, at0 + .13, .16, z1) : box('granite', x0, 0, at0 - .13, x1, .16, at0 + .13);
+    box2('glass', ax, a, b, at0 - .03, at0 + .03, .16, 6.8); for (const [p, q, y0, y1] of [[a, b, 6.8, 6.92], [a, b, .16, .26], [a, a + .1, .16, 6.9], [b - .1, b, .16, 6.9]]) box2('iron', ax, p, q, at0 - .05, at0 + .05, y0, y1); ax === 'z' ? blocks.push([at0 - .1, a, at0 + .1, b, 0, 7]) : blocks.push([a, at0 - .1, b, at0 + .1, 0, 7]); };
+
+  // ================= BEDROOM 3 (north-west, 11 x 17), dressing, washroom =================
+  at(.8, 30.9, PI / 2, () => bed(6, 6.6, 'green')); at(.8, 37.55, PI / 2, () => { // steel bureau, south-west corner, faces east
+    rbox('beero', -1.55, .3, 0, 1.55, 6.6, 1.65, .05); box('iron', -1.5, 0, .1, 1.5, .3, 1.55); box('iron', -.015, .4, 1.64, .015, 6.5, 1.665); for (const x of [-1.42, .1]) for (const [a, b] of [[.5, 3.1], [3.3, 6.4]]) rbox('beero', x, a, 1.6, x + 1.32, b, 1.7, .04); box('steel', .16, 3.3, 1.7, .32, 3.9, 1.76); rod('steel', [.24, 3.25, 1.86], [.24, 3.95, 1.86], .035); cyl('steel', .24, 2.95, 1.72, 3.05, .06); blk(-1.55, 0, 1.55, 1.8); });
+  at(11.72, 30.9, -PI / 2, () => { box('oak', -2.4, 1.3, 0, 2.4, 2, 1.2); box('black', -1.9, 3.3, 0, 1.9, 5.4, .1); pic('tv', 0, 4.35, .11, 3.7, 2); blk(-2.4, 0, 2.4, 1.2); });
+  curtain('z', 22.7, 27.7, .8, 1, .3, 7.9); at(2.55, 38.6, PI, () => {}); light(4, 26.5, 17); light(8.7, 26.5, 17); light(4, 35, 17); light(8.7, 35, 17); at(7.7, 29.9, 0, () => flat('rug', -1, -3, 1.2, 5, .02));
+  at(4.8, 13.85, 0, () => wardrobe(8, 8, 2, 4, 'oak')); at(4.8, 21.9, PI, () => wardrobe(8, 8, 2, 4, 'oak'));
+  at(.75, 17.88, PI / 2, () => { box('walnut', -1.8, .5, 0, 1.8, 7.5, .08); box('mirror', -1.7, .6, .07, 1.7, 7.4, .1); for (const x of [-1.9, 1.85]) box('glow', x, .8, .02, x + .05, 7.2, .1); });
+  light(6.2, 17.8, 24);
+  wetArea(.75, 7.1, 4.75, 13.1, 'z', 4.75, 7.13, 10.7); at(.78, 8.2, PI / 2, shower); at(6.4, 7.13, 0, wc); at(9.8, 7.13, 0, () => vanity(2.8)); light(3, 10, 14); light(8.5, 10, 16);
+
+  // ================= MASTER BEDROOM (south-west, 11 x 17), washroom 6 x 12 =================
+  at(.8, 61.9, PI / 2, () => bed(6, 6.6, 'rust')); at(6.25, 69.75, PI, () => wardrobe(11, 8.5, 2, 6, 'oak', 2)); at(11.72, 61.6, -PI / 2, () => { box('oak', -2.4, 1.3, 0, 2.4, 2, 1.2); box('black', -1.9, 3.3, 0, 1.9, 5.4, .1); pic('tv', 0, 4.35, .11, 3.7, 2); blk(-2.4, 0, 2.4, 1.2); });
+  { const g = 0; curtain('z', 53.4, 57.4, .8, 1, .3, 7.9); } at(7.7, 61, 0, () => flat('rug', -1, -3, 1.2, 5, .02)); light(4, 56.5, 17); light(8.7, 56.5, 17); light(4, 64.5, 17); light(8.7, 64.5, 17);
+  wetArea(.75, 40, 6.77, 44, 'x', 44, .78, 4.2); at(3.6, 40.03, 0, shower); at(.78, 45.8, PI / 2, wc); at(.78, 49.7, PI / 2, () => vanity(3)); light(3.8, 42, 13); light(3.8, 48.5, 18);
+
+  // ================= SMALL BEDROOM 11 x 11, bathroom 11 x 6 =================
+  at(12.55, 65, PI / 2, () => bed(5.2, 6.4, 'indigo', 'oak')); at(15.4, 58.78, 0, () => wardrobe(5.6, 8, 1.9, 4, 'oak')); curtain('x', 19.15, 23.2, 69.75, -1, .3, 7.9); light(16, 62, 16); light(20.5, 62, 16); light(18.3, 67, 16);
+  at(30.22, 61, -PI / 2, wc); at(30.22, 63.95, -PI / 2, () => vanity(2.8)); at(27.25, 58.78, 0, () => { box('oak', -1.6, .3, 0, 1.6, 7, 1); for (let i = 0; i < 2; i++) box('cream', -1.56 + i * 1.6, .35, 1, -.04 + i * 1.6, 6.95, 1.04); blk(-1.6, 0, 1.6, 1.1); }); wetArea(24.25, 65.75, 30.25, 69.75, 'x', 65.75, 27, 30.22); at(24.28, 68, PI / 2, shower); light(27.2, 62, 16); light(27.2, 67.6, 13);
+
+  // ================= KITCHEN 10 x 17 =================
+  box('oak', 39, .3, 52.8, 41, 2.75, 69.75); box('oak', 31, .3, 67.75, 39, 2.75, 69.75); box('granite', 38.9, 2.75, 52.75, 41, 2.9, 69.75); box('granite', 31, 2.75, 67.65, 38.9, 2.9, 69.75); box('black', 39.2, 0, 52.8, 41, .3, 69.7); box('black', 31, 0, 67.95, 39.2, .3, 69.7);
+  for (let i = 0; i < 9; i++) { const z = 52.85 + i * 1.65; box('cream', 38.94, .34, z, 39, 2.68, z + 1.6); box('brass', 38.88, 2.35, z + .5, 38.94, 2.42, z + 1.1); } for (let i = 0; i < 5; i++) { const x = 31.03 + i * 1.58; box('cream', x, .34, 67.69, x + 1.53, 2.68, 67.75); box('brass', x + .5, 2.35, 67.63, x + 1.05, 2.42, 67.69); }
+  const splash = (ax, a, b, w0, w1, h) => box2('bathTile', ax, a, b, w0, w1, 2.9, h); splash('z', 52.75, 54.4, 40.97, 41, 4.9); splash('z', 54.4, 58.3, 40.97, 41, 3.5); splash('z', 58.3, 69.75, 40.97, 41, 4.9); splash('x', 31, 34.1, 69.72, 69.75, 4.9); splash('x', 34.1, 38, 69.72, 69.75, 3.5); splash('x', 38, 41, 69.72, 69.75, 4.9);
+  box('oak', 39.75, 4.9, 58.8, 41, 7.4, 69.72); for (let i = 0; i < 6; i++) { const z = 58.85 + i * 1.81; if (i === 4) continue; box('cream', 39.69, 4.94, z, 39.75, 7.36, z + 1.76); box('brass', 39.63, 5.05, z + .7, 39.69, 5.12, z + 1.2); } box('glow', 39.9, 4.86, 58.9, 40, 4.9, 69.6);
+  box('steel', 39.35, 2.86, 55.3, 40.6, 2.915, 57.4); box('black', 39.45, 2.916, 55.4, 40.5, 2.925, 57.3); rod('steel', [40.72, 2.9, 56.35], [40.72, 4.1, 56.35], .05); rod('steel', [40.72, 4.08, 56.35], [40, 4, 56.35], .045);
+  box('glassDark', 39.4, 2.9, 65.1, 40.7, 2.97, 67.4); for (const z of [65.7, 66.8]) { cyl('black', 40.05, 2.97, z, 3.05, .34); cyl('steel', 40.05, 3.05, z, 3.1, .15); } lathe('steel', 40.05, 3.1, 65.7, [[0, 0], [.42, 0], [.45, .5], [.48, .5]]); box('steel', 39.5, 5.2, 65.95, 41, 5.6, 67.75 > 67.7 ? 67.8 : 67.7); box('steel', 40.2, 5.6, 66.5, 41, 8.6, 67.3);
+  for (let i = 0; i < 4; i++) lathe('steel', 32 + i * .75, 2.9, 69.1, [[0, 0], [.28, 0], [.28, .7 - i * .08], [.2, .74 - i * .08], [0, .78 - i * .08]]); pot(38.4, 2.9, 69.1, .25, .45, 'potW'); plant('bush', 38.4, 3.3, 69.1, .45);
+  at(31.02, 65.9, PI / 2, () => { rbox('steel', -1.55, .1, .05, 1.55, 6, 2.3, .06); box('black', -.02, .2, 2.28, .02, 5.9, 2.32); for (const x of [-.18, .12]) box('iron', x, 2.4, 2.3, x + .06, 4.4, 2.42); blk(-1.55, 0, 1.55, 2.4); });
+  blk(39, 52.8, 41, 69.75); blk(31, 67.75, 39, 69.75); light(34, 56, 22); light(37, 56, 20); light(34, 63, 22); light(37, 63, 20);
+
+  // ================= OUTSIDE BUILDING: store, dining, outer kitchen =================
+  const o = -1; { const wl = (...a) => wall(...a); const Hb = 9;
+    flat('sitTile', 46.8, 39.25, 59.25, 70.5, o); floors.push([46.8, 39.25, 59.25, 70.5, o]); box('accent', 46.78, -1.5, 39.23, 59.27, -1.01, 70.52);
+    // open thinnai dining (north, opposite the house's dining door), kitchen (middle), store (south)
+    wl('z', 51, 69.75, 46.8, 47.5, [[55, 58.5, 2.4, 6], [65.4, 68, 3.2, 6]], o, 'wallOut', Hb); wl('z', 51, 69.75, 58.5, 59.25, [[55, 59, 2.2, 6]], o, 'wallOut', Hb); wl('x', 46.8, 59.25, 39.25, 40, [[47.7, 58.1, 2, 6.5]], o, 'wallOut', Hb);
+    wl('x', 46.8, 59.25, 69.75, 70.5, [], o, 'wallOut', Hb); wl('x', 47.5, 58.5, 51, 51.75, [[48.4, 52.4, o, 6.3]], o, 'wallOut', Hb); wl('x', 47.5, 58.5, 62.75, 63.5, [[47.7, 50.7, o, 6.3]], o, 'wallOut', Hb);
+    win('z', 55, 59, 58.5, 59.25, 2.2, 6); win('z', 55, 58.5, 46.8, 47.5, 2.4, 6); win('z', 65.4, 68, 46.8, 47.5, 3.2, 6); box('wallOut', 46.8, 7.9, 40, 47.5, Hb, 51); box('wallOut', 58.5, 7.9, 40, 59.25, Hb, 51);
+    // white uPVC folding door, 4 ft, standing folded into the kitchen
+    for (const x of [48.4, 52.28]) box('upvc', x, o, 51.1, x + .12, 6.3, 51.65); box('upvc', 48.4, 6.18, 51.1, 52.4, 6.3, 51.65);
+    [[48.55, 51.37, -1.3], [48.81, 52.31, 1.3], [52.25, 51.37, Math.PI + 1.3], [51.99, 52.31, Math.PI - 1.3]].forEach(([x, z, a]) => at(x, z, a, () => { box('upvc', 0, .03, -.05, .98, 7.12, .05); box('glassF', .13, 3.2, -.06, .85, 6.95, .06); }, o));
+    // thinnai: 1.5 ft high and 1.5 ft wide. West side leaves the way in opposite the dining door, east side has a sloping back rest
+    const seat = (x0, z0, x1, z1) => { box('wallOut', x0 + .06, o, z0, x1 - .06, o + 1.38, z1); rbox('redOxide', x0, o + 1.36, z0, x1, o + 1.5, z1 + .03, .04); blk(x0, z0, x1, z1, o, 2); };
+    seat(46.8, 40, 48.3, 47.4); seat(57.75, 40, 59.25, 51);
+    for (let i = 0; i < 9; i++) { const z = 40.6 + i * 1.22; tilt(58.95, .45, z, 0, 0, -.17, () => box('teak', -.05, 0, -.07, .05, 1.75, .07)); } tilt(59.2, 2.05, 45.5, 0, 0, -.17, () => box('teak', -.09, 0, -5.45, .09, .24, 5.45)); tilt(59.04, 1.2, 45.5, 0, 0, -.17, () => box('teak', -.06, 0, -5.45, .06, .22, 5.45)); blk(58.8, 40, 59.25, 51, o, 6);
+    cyl('teak', 47.15, o + 1.5, 47, 7.9, .26, .22, 16); cyl('granite', 47.15, o + 1.5, 47, .85, .36, .32, 16); box('teak', 46.8, 7.65, 46.65, 47.5, 7.9, 47.35);
+    for (let i = 0; i < 14; i++) for (let j = 0; j < 6; j++) { const x = 47.7 + i * .743, y = 2 + j * .75, s = (i + j) % 2; tilt(x + .37, y + .375, 39.62, 0, 0, s ? .785 : -.785, () => box('clay', -.52, -.06, -.12, .52, .06, .12)); }
+    roof = 1; ceilP('ceil', 46.8, 39.25, 59.25, 70.5, Hb); flat('cream', 46.3, 38.7, 59.8, 71, Hb + .5); box('wallOut', 46.3, Hb, 38.7, 59.8, Hb + .02, 39.25); for (const [a, b, c, d] of [[46.3, 38.7, 59.8, 38.9], [46.3, 70.8, 59.8, 71], [46.3, 38.9, 46.5, 70.8], [59.6, 38.9, 59.8, 70.8]]) box('accent', a, Hb, b, c, Hb + .8, d); roof = 0;
+    at(0, 0, 0, () => { box('oak', 56.5, .3, 51.8, 58.5, 2.7, 62.7); box('granite', 56.4, 2.7, 51.75, 58.5, 2.85, 62.75); box('oak', 51.2, .3, 60.85, 56.5, 2.7, 62.7); box('granite', 51.15, 2.7, 60.75, 56.4, 2.85, 62.75); for (let i = 0; i < 5; i++) { box('cream', 56.44, .4, 51.9 + i * 1.77, 56.5, 2.6, 53.6 + i * 1.77); box('brass', 56.38, 2.3, 52.5 + i * 1.77, 56.44, 2.37, 53 + i * 1.77); } for (let i = 0; i < 3; i++) { box('cream', 51.25 + i * 1.72, .4, 60.79, 52.9 + i * 1.72, 2.6, 60.85); box('brass', 51.8 + i * 1.72, 2.3, 60.73, 52.35 + i * 1.72, 2.37, 60.79); }
+      box('glassDark', 56.9, 2.85, 55.8, 58.1, 2.93, 58); for (const z of [56.4, 57.4]) cyl('black', 57.5, 2.93, z, 3.02, .33); lathe('steel', 57.5, 3.02, 56.4, [[0, 0], [.55, 0], [.6, .8], [.63, .8]]); box('steel', 52.4, 2.83, 61.1, 54.4, 2.87, 62.4); rod('steel', [53.4, 2.85, 62.55], [53.4, 3.9, 62.55], .045); rod('steel', [53.4, 3.88, 62.55], [53.4, 3.8, 61.9], .04); }, o);
+    blk(56.4, 51.75, 58.5, 62.75, o, 2); blk(51.15, 60.75, 56.4, 62.75, o, 2);
+    at(53, 44.4, 0, () => { rbox('teak', -1.5, 2.3, -2.6, 1.5, 2.5, 2.6, .06); for (const x of [-1.3, 1.3]) for (const z of [-2.3, 2.3]) box('teak', x - .1, 0, z - .1, x + .1, 2.3, z + .1); for (const s of [-1, 1]) { box('teak', s * 2.2 - .5, 1.35, -2.4, s * 2.2 + .5, 1.5, 2.4); for (const z of [-2, 2]) box('teak', s * 2.2 - .4, 0, z - .08, s * 2.2 + .4, 1.35, z + .08); } blk(-2.7, -2.6, 2.7, 2.6, o, 2); }, o);
+    at(58.48, 66.65, -PI / 2, () => { for (let y = 0; y < 7; y += 1.7) box('oak', -3, y + .2, 0, 3, y + .3, 1.5); for (const x of [-3, 0, 2.9]) box('oak', x, 0, 0, x + .1, 7, 1.5); for (let i = 0; i < 9; i++) lathe(i % 3 ? 'steel' : 'pot', -2.5 + (i % 3) * .85 + (i > 5 ? 2.9 : 0), .3 + (i % 4) * 1.7, .75, [[0, 0], [.32, 0], [.34, .8], [.2, .95], [0, 1]]); blk(-3, 0, 3, 1.5, o, 2); }, o);
+    for (const [x, z, p] of [[53, 42.5, 12], [53, 48.5, 14], [52.5, 57, 20], [52, 66.6, 14]]) lights.push([x, 8.6, z, p]); }
+
+  // ---------- rooms for the menu ----------  view: x, z, look at x, y, z
+  const rooms = [
+    { id: 'gate', n: 'Road and gates', d: 'Car gate at the north-east corner, small gate facing the main door', v: [78.5, 16, 40, 4.6, 16.5], b: [60, -40, 120, 110] },
+    { id: 'parking', n: 'Car parking', d: "35'6\" x 22'3\", straight in from the car gate", v: [56, 14.5, 30, 1.5, 2], b: [12.5, -6, 60, 16.5] },
+    { id: 'sitout', n: 'Sit-out', d: "17' x 10'9\", door on the right, window and swing on the left", v: [45, 20.2, 37, 3, 28], b: [35.25, 16.5, 48, 35] },
+    { id: 'night', n: 'Night car space', d: 'One full roof from the car porch to the sit-out front', v: [64.4, 14.6, 52, 3, 29], b: [48, 16.5, 60, 38] },
+    { id: 'hall', n: 'Hall', d: "22' x 17', 9-seat sofa, teapoy and TV unit", v: [32.3, 19.4, 18, 2.6, 30.5], b: [12.5, 17.25, 35.2, 34.6] },
+    { id: 'dining', n: 'Dining', d: "20' x 17', 10-seat table", v: [35.6, 37, 23, 2.5, 48], b: [18.1, 34.6, 38.1, 52] },
+    { id: 'pooja', n: 'Pooja', d: "5'3\" x 4'3\", simple teak and brass", v: [21.6, 37.1, 12, 4, 37.1], b: [12.5, 35, 21, 39.3] },
+    { id: 'garden', n: 'Stair garden', d: 'Plants below, open-to-sky above, walkway to bedroom 3', v: [21.6, 43, 11, 4.4, 46.4], b: [7.16, 40, 19.15, 52] },
+    { id: 'bed3', n: 'Bedroom 3', d: "17' x 11', bed and steel bureau face east", v: [10.6, 37.9, 2, 2.5, 28], b: [.75, 22.27, 11.75, 39.25] },
+    { id: 'dress', n: 'Dressing room', d: "11' x 8', cupboards on north and south walls, plain mirror on the west wall", v: [11, 18.2, 1, 3.6, 17.7], b: [.75, 13.85, 11.75, 22.2] },
+    { id: 'bath3', n: 'Bedroom 3 washroom', d: "Wet area 4' x 6', dry area 7' x 6'", v: [9.3, 12.1, 3.6, 2.4, 8], b: [.75, 7.1, 11.75, 13.8] },
+    { id: 'master', n: 'Master bedroom', d: "11' x 17', full cupboard on the left wall", v: [10.7, 54, 3, 2.5, 65], b: [.75, 52.75, 12.4, 69.75] },
+    { id: 'mbath', n: 'Master washroom', d: "Wet area 6' x 4', dry area 6' x 8'", v: [5.6, 51.2, 2.2, 2.8, 43.5], b: [.75, 40, 6.77, 52.7] },
+    { id: 'small', n: 'Small bedroom', d: "11' x 11', bed faces east", v: [22.6, 60.2, 14, 2.6, 66.2], b: [12.5, 58.4, 23.9, 69.75] },
+    { id: 'sbath', n: 'Small bedroom bathroom', d: "Wet area 6' x 4', dry area 6' x 7'", v: [26, 60.8, 28.4, 2.8, 68.5], b: [23.9, 58.75, 30.25, 69.75] },
+    { id: 'lift', n: 'Lift', d: "6' x 5'3\", opens to the dining side", v: [23.4, 47.6, 27.6, 4, 52.4], b: [24, 50, 31, 52.6] },
+    { id: 'kitchen', n: 'Kitchen', d: "10' x 17', cupboards below, one wall unit above", v: [32.6, 53.6, 38.8, 2.8, 65], b: [31, 52.3, 41, 69.75] },
+    { id: 'wash', n: 'Washing stone', d: 'Beside the outer toilet, with the compound gap left open', v: [9, -1.6, 1.6, .6, -3], b: [-3, -6.5, 12.4, 6.8] },
+    { id: 'otoilet', n: 'Outer toilet', d: 'Wet area on the far side, dry area at the door', v: [5.9, 2.6, 11, 2.8, 4.2], b: [4.87, 0, 12, 6.75] },
+    { id: 'thinnai', n: 'Thinnai dining', d: "Straight opposite the dining door, open with thinnai on both sides", v: [44.2, 50.7, 55, 1, 43.5], b: [42, 39, 60, 51.2] },
+    { id: 'outer', n: 'Outer kitchen', d: "Next to the thinnai dining, with a 4' white uPVC folding door", v: [48.8, 53.2, 56, 1.8, 60], b: [47, 51.2, 59.3, 63] },
+    { id: 'store', n: 'Outer store', d: "At the south end, entered from the outer kitchen", v: [48.6, 64.4, 57, 2.2, 67.6], b: [47, 63, 59.3, 70.5] }
+  ];
+  // guided tour: legs are separated by a short fade. Each stop: x, z, look x,y,z, seconds to stay, room id
+  const tour = [
+    [[80, 14, 40, 5, 16.5, 3, 'gate'], [68, 19.2, 40, 4, 17, 1, 'gate'], [63.6, 18.9, 53, 3, 28, 3.5, 'night'], [56, 18.6, 30, 1.5, 3, 3, 'parking'], [49.5, 19.2, 38, 3.4, 21, .5, 'sitout'], [44.2, 20, 38.5, 2.6, 30, 3.5, 'sitout'], [37.4, 19.3, 30, 4, 20, 0, 'sitout'], [32.4, 19.7, 18, 2.6, 28, 4, 'hall'], [31.6, 26, 20, 3, 33, 3.5, 'hall'], [32.3, 34.6, 30, 3.4, 44, 0, 'hall'], [34, 37.2, 24, 2.6, 46, 4, 'dining'], [22.6, 36.9, 12, 4, 37.1, 3.5, 'pooja'], [21.6, 42.6, 11, 4, 46, 4, 'garden'], [18, 41.8, 12.5, 14, 45.5, 3, 'garden'], [12.2, 41.8, 9.8, 4.5, 39, 0, 'garden'], [9.75, 41.2, 9, 4, 34, 0, 'garden'], [9.4, 37.7, 3, 2.6, 28, 4, 'bed3'], [9.4, 27.4, 10.2, 3.6, 14, 0, 'bed3'], [10.3, 22.8, 10, 3.6, 12, .5, 'dress'], [10.6, 18.2, 1, 3.6, 17.7, 4, 'dress'], [10.3, 14, 9, 3.6, 8, 0, 'dress'], [9.6, 11.8, 3, 3.2, 9.2, 4, 'bath3']],
+    [[21.4, 49.6, 20.5, 4, 58, .5, 'dining'], [21, 55.2, 14, 4, 54.8, 0, 'dining'], [13.8, 54.8, 6, 3.4, 57, 0, 'dining'], [10.2, 54.5, 2.6, 2.5, 63, 4, 'master'], [9.6, 58.6, 5, 4, 69, 3, 'master'], [9.6, 55, 5.4, 4, 50, 0, 'master'], [5.4, 54, 4.6, 4, 48, 0, 'master'], [5.4, 51, 2.4, 3, 43.6, 3.5, 'mbath']],
+    [[21.4, 55, 21.4, 4, 64, 0, 'small'], [21.6, 60.4, 14, 2.6, 65.8, 4, 'small'], [22.2, 63.2, 28, 3.6, 63.2, 0, 'small'], [25.7, 63.1, 28.8, 2.8, 61, 2, 'sbath'], [26, 61.6, 28, 3, 69, 4, 'sbath']],
+    [[23.2, 47.8, 27.6, 4, 52.4, 3.5, 'lift']],
+    [[33, 49.6, 34, 4, 60, 0, 'dining'], [33.4, 54.8, 39, 3, 64, 4, 'kitchen'], [34.6, 60.6, 40, 4, 66.6, 3, 'kitchen']],
+    [[33.4, 50.2, 41, 3.6, 50.2, 0, 'dining'], [40.2, 50.2, 50, 3, 50, 0, 'outer'], [44.3, 50, 55, 1, 44, 3.5, 'thinnai'], [49.4, 49.2, 58.5, 1.4, 43, 4, 'thinnai'], [50.4, 50, 53, 2, 60, 0, 'thinnai'], [50.3, 53.6, 56, 1.8, 59.5, 4, 'outer'], [49.2, 60.4, 50, 3, 68, 0, 'outer'], [49.2, 64.8, 57, 2.2, 67, 2.5, 'store']],
+    [[11.5, -1.4, 1.6, .6, -3, 4, 'wash']]
+  ];
+  return { parts, MAT, blocks, floors, lights, rooms, tour, sun: [.62, .62, .3], eastX };
+})();
