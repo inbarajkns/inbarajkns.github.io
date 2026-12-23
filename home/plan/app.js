@@ -161,7 +161,7 @@
   // ---------- start ----------
   const say = (t, p) => { $('step').textContent = t; $('load').style.width = p + '%'; }, wait = () => new Promise(r => setTimeout(r, 30));
   async function start() {
-    say('Loading the light', 25); const res = await fetch('light.png'); if (!res.ok) throw new Error('light.png ' + res.status); const im = new Image(); im.src = URL.createObjectURL(await res.blob()); await Promise.all([im.decode(), document.fonts?.load('700 60px "Hind Madurai"', 'ஓம்').catch(() => 0)]);
+    say('Loading the light', 25); const res = await fetch('light.png?v=r4'); if (!res.ok) throw new Error('light.png ' + res.status); const im = new Image(); im.src = URL.createObjectURL(await res.blob()); await Promise.all([im.decode(), document.fonts?.load('700 60px "Hind Madurai"', 'ஓம்').catch(() => 0)]);
     const v = new T.Texture(im); v.flipY = false; v.generateMipmaps = false; v.minFilter = v.magFilter = T.LinearFilter; v.encoding = T.LinearEncoding; v.needsUpdate = true; U.uVol.value = v;
     say('Building the rooms', 50); await wait(); drawBase(); build(); size(); say('Laying tiles and furniture', 75); await wait(); R.shadowMap.needsUpdate = true; makeEnv(); say('Opening the gate', 95); await wait(); place(HOUSE.rooms[0].v); show('gate'); setMode('walk'); draw(); document.body.classList.add('ready'); requestAnimationFrame(tick);
   }
