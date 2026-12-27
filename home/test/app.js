@@ -236,7 +236,7 @@
   // ---------- start ----------
   const say = (t, p) => { $('step').textContent = t; $('load').style.width = p + '%'; }, wait = () => new Promise(r => setTimeout(r, 30));
   async function start() {
-    say('Loading the light', 25); const res = await fetch('/home/test/light.png?v=t6'); if (!res.ok) throw new Error('light.png ' + res.status); const im = new Image(); im.src = URL.createObjectURL(await res.blob()); await Promise.all([im.decode(), document.fonts?.load('700 60px "Hind Madurai"', 'ஓம்').catch(() => 0)]);
+    say('Loading the light', 25); const res = await fetch('/home/test/light.png?v=t7'); if (!res.ok) throw new Error('light.png ' + res.status); const im = new Image(); im.src = URL.createObjectURL(await res.blob()); await Promise.all([im.decode(), document.fonts?.load('700 60px "Hind Madurai"', 'ஓம்').catch(() => 0)]);
     const v = new T.Texture(im); v.flipY = false; v.generateMipmaps = false; v.minFilter = v.magFilter = T.LinearFilter; v.encoding = T.LinearEncoding; v.needsUpdate = true; U.uVol.value = v;
     say('Building the rooms', 50); await wait(); drawBase(); build(); size(); say('Laying tiles and furniture', 75); await wait();
     for (const m of Object.values(mats)) if (m.map) { R.initTexture(m.map); await wait(); alive(); } // one picture at a time, so a small device is not asked for everything at once
