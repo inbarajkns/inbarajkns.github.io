@@ -13,8 +13,9 @@ const HOUSE = (() => {
   const MAT = {
     wall: { c: '#f6f4ef', r: .9 }, wallOut: { c: '#f3f0ea', r: .92 }, accent: { c: '#573a29', r: .7 }, terr: { c: '#bdb5a8', r: .75, t: 'soft', s: 4 }, carve: { c: '#ffffff', r: .5, t: 'carve', own: 1, decal: 1, two: 1 }, sage: { c: '#cfc0ae', r: .9 }, clay: { c: '#e4d9ca', r: .9 }, blue: { c: '#e6e0d6', r: .9 }, blueP: { c: '#2f6db0', r: .45, two: 1 }, washStone: { c: '#8e8a86', r: .7, t: 'soft', s: 2 }, redOxide: { c: '#8f3a2a', r: .3 },
     ceil: { c: '#fcfaf6', r: .95 }, skirt: { c: '#a3a29e', r: .5 },
-    cwall: { c: '#ffffff', r: .92 }, tile: { c: '#e0e0de', avg: '#9d9d9a', r: .85, t: 'mattg', s: 8 }, sitW: { c: '#ffffff', avg: '#e6e4df', r: .22, t: 'whitet', s: 8 }, bgran: { c: '#5c5c5c', avg: '#08080a', r: .5, t: 'bgran', s: 4 }, bwhite: { c: '#f2f0eb', r: .3 }, lwal: { c: '#ffffff', avg: '#85593a', r: .42, t: 'lwal', s: 4, grain: 1 }, seat: { c: '#cfc3b0', r: 1, t: 'weave', s: 1 }, boucle: { c: '#c3b4a5', r: 1, t: 'boucle', s: 1.5 }, onyx: { c: '#ffffff', avg: '#dccdb4', r: .12, t: 'onyx', s: 6 }, pwall: { c: '#dedad3', r: .16 }, taupeG: { c: '#a8988d', r: .4 }, gods: { c: '#ffffff', avg: '#8a5a34', r: .4, t: 'gods', own: 1 }, arts: { c: '#ffffff', avg: '#d9ccb6', r: .8, t: 'arts', own: 1 }, clock: { c: '#ffffff', avg: '#efe9dc', r: .5, t: 'clock', own: 1 }, sitTile: { c: '#ffffff', avg: '#a9826a', r: .4, t: 'terra', s: 4 },
+    cwall: { c: '#ffffff', r: .92 }, tile: { c: '#e0e0de', avg: '#9d9d9a', r: .85, t: 'mattg', s: 8 }, sitW: { c: '#ffffff', avg: '#e6e4df', r: .22, t: 'whitet', s: 8 }, bgran: { c: '#5c5c5c', avg: '#08080a', r: .42, env: .3, t: 'bgran', s: 4 }, bwhite: { c: '#f2f0eb', r: .3 }, lwal: { c: '#ffffff', avg: '#85593a', r: .42, t: 'lwal', s: 4, grain: 1 }, seat: { c: '#cfc3b0', r: 1, t: 'weave', s: 1 }, boucle: { c: '#c3b4a5', r: 1, t: 'boucle', s: 1.5 }, onyx: { c: '#ffffff', avg: '#dccdb4', r: .12, t: 'onyx', s: 6 }, pwall: { c: '#dedad3', r: .16 }, taupeG: { c: '#a8988d', r: .4 }, gods: { c: '#ffffff', avg: '#8a5a34', r: .4, t: 'gods', own: 1 }, arts: { c: '#ffffff', avg: '#d9ccb6', r: .8, t: 'arts', own: 1 }, clock: { c: '#ffffff', avg: '#efe9dc', r: .5, t: 'clock', own: 1 }, sitTile: { c: '#ffffff', avg: '#a9826a', r: .4, t: 'terra', s: 4 },
     bathTile: { c: '#ffffff', avg: '#d8d3c8', r: .3, t: 'marble', s: 4 }, bathFloor: { c: '#ffffff', avg: '#8d877d', r: .5, t: 'anti', s: 2 },
+    ptile: { c: '#b4b4b4', avg: '#3d3e41', r: .8, env: .35, t: 'ptile', s: 8 }, cane: { c: '#ffffff', avg: '#c39a60', r: .8, t: 'cane', s: .5 },
     paver: { c: '#ffffff', avg: '#a89a8a', r: .9, t: 'paver', s: 4 }, grass: { c: '#ffffff', avg: '#5b7a34', r: 1, t: 'grass', s: 8 }, road: { c: '#ffffff', avg: '#55565a', r: 1, t: 'noise', s: 8 }, earth: { c: '#b79c78', r: 1, t: 'soft', s: 10 },
     teak: { c: '#ffffff', avg: '#8a5530', r: .42, t: 'teak', s: 4, grain: 1 }, walnut: { c: '#ffffff', avg: '#5a3a26', r: .45, t: 'walnut', s: 4, grain: 1 }, oak: { c: '#ffffff', avg: '#c39a6c', r: .5, t: 'oak', s: 4, grain: 1 },
     cream: { c: '#efe6d6', r: .35 }, white: { c: '#f6f4ef', r: .3 }, ceramic: { c: '#fbfbf9', r: .08 }, black: { c: '#1c1b1b', r: .35 }, granite: { c: '#2a2827', r: .15, t: 'soft', s: 2 },
@@ -142,6 +143,17 @@ const HOUSE = (() => {
   const sprig = (x, y, z, q, n = 16) => { for (let i = 0; i < n; i++) { const d = i * 2.4, u = rnd(.75, 1.3), L = q * rnd(1.1, 1.9), ex = x + Math.cos(d) * Math.cos(u) * L, ey = y + Math.sin(u) * L, ez = z + Math.sin(d) * Math.cos(u) * L; rod('bark', [x, y, z], [ex, ey, ez], .013, 3); for (let k = 3; k < 11; k++) { const t = k / 10; for (const e of [-1, 1]) leafy(k % 3 ? 'leaf' : 'leaf2', x + (ex - x) * t, y + (ey - y) * t, z + (ez - z) * t, .2 * q, .08 * q, d + e * 1.1, .5, .3); } } };
   const vase = (mat, x, y, z, q) => lathe(mat, x, y, z, [[0, 0], [.22 * q, 0], [.42 * q, .35 * q], [.38 * q, .7 * q], [.16 * q, .95 * q], [.2 * q, 1.08 * q], [.14 * q, 1.08 * q], [.1 * q, .9 * q]], 22);
   const books = (x, y, z, n, up) => { for (let i = 0; i < n; i++) up ? box(['linen', 'indigo', 'rust', 'cream', 'black'][(i * 3 + n) % 5], x + i * .13, y, z, x + i * .13 + .115, y + .72 + (i % 3) * .09, z + .55) : box(['cream', 'taupe', 'black'][i % 3], x, y + i * .12, z, x + .85 - i * .05, y + i * .12 + .11, z + .6); };
+  function eastUnit() { // 8 ft wall, left to right: 3 ft double cupboard, 2.5 ft lit mirror, 1 ft rack over two drawers, 1.5 ft cupboard
+    const d = 2, L = -4.02, R = 4.02, A = -1.02, B = 1.48, C = 2.48, T = 7.42, face = (x0, x1, low = 1) => { const n = Math.round((x1 - x0) * 9.3); if (low) { box('ash', x0, .22, d - .09, x1, 2.95, d); box('ash', x0, 2.97, d - .09, x1, 3.4, d - .04); for (let k = 0; k < n; k++) box('ash', x0 + (k + .18) * (x1 - x0) / n, 2.97, d - .04, x0 + (k + .8) * (x1 - x0) / n, 3.4, d + .005); } box('ivory', x0, low ? 3.42 : T + .04, d - .09, x1, H - .04, d); };
+    box('slatB', L, 0, 0, R, .2, d - .2); box('ash', L, .2, 0, A, H, d - .09); box('ash', C, .2, 0, R, H, d - .09); box('ash', A, T, 0, C, H, d - .09); // bodies, lofts over the mirror and rack
+    face(L + .015, (L + A) / 2 - .015); face((L + A) / 2 + .015, A - .015); face(C + .015, R - .015); face(A + .015, B - .015, 0); face(B + .015, C - .015, 0);
+    for (const x of [(L + A) / 2 - .065, (L + A) / 2 + .065, C + .13]) box('bronze', x - .04, 3.42, d, x + .04, 4.5, d + .07); for (const x of [B - .15, B + .15]) box('bronze', x - .035, T + .15, d, x + .035, T + .75, d + .06);
+    box('ash', A, .2, 0, B, T, d - .14); box('warm', A + .03, .3, d - .14, B - .03, T - .03, d - .09); box('ash', A + .11, .38, d - .1, B - .11, T - .11, d - .05); { const g = new THREE.PlaneGeometry(B - A - .26, T - .3 - .34); g.translate((A + B) / 2, (T + .23) / 2, d - .04); add('mirror', g); } // 7 ft mirror with light all round
+    box('greige', B, .2, 0, B + .05, T, d - .04); box('greige', C - .05, .2, 0, C, T, d - .04); box('ivory', B, .2, 0, C, T, .06); box('greige', B, .2, .06, C, 2.3, d - .1); for (let i = 0; i < 2; i++) { box('ash', B + .06, .24 + i * 1.03, d - .1, C - .06, 1.23 + i * 1.03, d - .02); box('bronze', B + .3, .98 + i * 1.03, d - .02, C - .3, 1.05 + i * 1.03, d + .04); }
+    for (const y of [2.3, 3.4, 4.45, 5.5, 6.5]) { box('greige', B + .05, y, .06, C - .05, y + .06, d - .12); box('warm', B + .1, y + (y < 6 ? 1 : .88), .08, C - .1, y + (y < 6 ? 1.03 : .9), .12); }
+    const bot = (m, x, y, z, h, q = .075) => { cyl(m, x, y, z, y + h, q, q, 14); cyl('brass', x, y + h, z, y + h + .09, q * .55, q * .55, 10); }; bot('rose', 1.7, 2.36, 1.5, .42); bot('glassF', 1.93, 2.36, 1.35, .55); bot('ivory', 2.2, 2.36, 1.5, .32, .1); bot('ivory', 1.75, 3.46, 1.45, .5); bot('rose', 2, 3.46, 1.5, .3, .1); bot('glassDark', 2.24, 3.46, 1.4, .44); rbox('linen', 1.68, 4.51, .9, 2.28, 4.7, 1.6, .05); rbox('taupe', 1.7, 4.7, .92, 2.26, 4.88, 1.58, .05); rbox('walnut', 1.7, 5.56, 1, 2.26, 5.86, 1.6, .03); vase('ceramic', 1.98, 6.56, 1.2, .45);
+    blk(L, 0, R, d);
+  }
   function wardrobe4(w, h = H) { // four tall doors: ivory above, fluted band, light wood below
     const d = 2, p = w / 4; box('ash', -w / 2, .2, 0, w / 2, h, d - .09); box('slatB', -w / 2, 0, 0, w / 2, .2, d - .2);
     for (let i = 0; i < 4; i++) { const x0 = -w / 2 + i * p + .015, x1 = x0 + p - .03; box('ash', x0, .22, d - .09, x1, 2.95, d); box('ivory', x0, 3.42, d - .09, x1, h - .04, d); box('ash', x0, 2.97, d - .09, x1, 3.4, d - .04); const n = 15; for (let k = 0; k < n; k++) box('ash', x0 + (k + .18) * (x1 - x0) / n, 2.97, d - .04, x0 + (k + .8) * (x1 - x0) / n, 3.4, d + .005); }
@@ -201,6 +213,17 @@ const HOUSE = (() => {
     tilt(0, 1.02, .22, -.13, 0, 0, () => { rbox(W, -h - .06, 1.72, -.06, h + .06, 1.94, .08, .05); box(W, -h, .1, -.03, h, .24, .06); const k = n * 7; for (let i = 1; i < k; i++) box(W, -h + i * 2 * h / k - .035, .2, -.02, -h + i * 2 * h / k + .035, 1.75, .05); });
     for (let i = 0; i < n; i++) { const a = -h + i * 2 * h / n + .02, b = a + 2 * h / n - .04; rbox('seat', a, 1.05, .3, b, 1.52, 2.76, .15); tilt(0, 1.5, .36, -.15, 0, 0, () => rbox('seat', a + .03, 0, 0, b - .03, 1.3, .46, .19)); }
     blk(-h - .3, 0, h + .3, 2.8);
+  }
+  function oldChair() { // old Tamil house armchair: turned legs, cane seat and back, curved crest, scrolled arms
+    const W = 'walnut', turn = (x, y, z, h, q = 1) => lathe(W, x, y, z, [[0, 0], [.07, 0], [.1, .05], [.06, .12], [.07, .2], [.12, .42], [.09, .56], [.12, .62], [.12, .68], [.075, .74], [.11, .9], [.11, 1], [0, 1]].map(p => [p[0] * q, p[1] * h]), 16);
+    for (const e of [-1, 1]) { turn(e * .98, 0, 1.95, 1.4); turn(e * .98, 1.5, 1.95, .8, .8); rod(W, [e * .92, 0, -.12], [e * .92, 1.4, .1], .085, 10); rod(W, [e * .95, .5, 0], [e * .98, .5, 1.95], .045, 8); }
+    rod(W, [-.96, .5, 1], [.96, .5, 1], .045, 8); rbox(W, -1.08, 1.3, 1.82, 1.08, 1.52, 2.08, .05); rbox(W, -1.05, 1.3, -.02, 1.05, 1.52, .2, .05); for (const e of [-1, 1]) rbox(W, e * .97 - .11, 1.3, .1, e * .97 + .11, 1.52, 1.9, .05); box('cane', -.88, 1.43, .18, .88, 1.49, 1.84);
+    tilt(0, 1.45, .08, -.2, 0, 0, () => { for (const e of [-1, 1]) { lathe(W, e * .92, 0, 0, [[0, 0], [.09, 0], [.09, .75], [.12, .82], [.07, .9], [.085, 1.6], [.085, 2.5], [.12, 2.56], [.06, 2.64], [.11, 2.78], [.06, 2.92], [0, 2.95]], 16); }
+      box(W, -.9, .4, -.05, .9, .54, .06); box(W, -.9, 2.02, -.05, .9, 2.14, .06); box('cane', -.68, .54, -.012, .68, 2.02, .022); for (const e of [-1, 1]) box(W, e * .72 - .05, .5, -.045, e * .72 + .05, 2.05, .055);
+      const p = new THREE.Shape(); p.moveTo(-.88, 2.3); p.lineTo(.88, 2.3); p.lineTo(.88, 2.46); p.quadraticCurveTo(.62, 2.46, .5, 2.62); p.quadraticCurveTo(.3, 2.86, 0, 2.9); p.quadraticCurveTo(-.3, 2.86, -.5, 2.62); p.quadraticCurveTo(-.62, 2.46, -.88, 2.46); p.closePath(); const g = new THREE.ExtrudeGeometry(p, { depth: .08, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2, curveSegments: 14 }); g.translate(0, 0, -.04); add(W, g);
+      for (const x of [-.6, -.3, 0, .3, .6]) lathe(W, x, 2.13, 0, [[0, 0], [.03, 0], [.05, .09], [.03, .18], [0, .18]], 10); { const k = new THREE.CylinderGeometry(.13, .13, .03, 20); k.rotateX(PI / 2); k.translate(0, 2.6, .07); add(W, k); for (let i = 0; i < 8; i++) ball(W, Math.cos(i * PI / 4) * .17, 2.6 + Math.sin(i * PI / 4) * .17, .06, .045, 1, 8); } });
+    for (const e of [-1, 1]) { let p = null; for (let i = 0; i <= 10; i++) { const t = i / 10, c = [e * (.92 + .1 * Math.sin(t * PI * .5)), 2.52 - .2 * Math.sin(t * PI) * (1 - t) - .16 * t, -.13 + 2.2 * t]; if (p) { rod(W, p, c, .085, 10); ball(W, ...c, .085, 1, 8); } p = c; } const g = new THREE.CylinderGeometry(.13, .13, .22, 18); g.rotateZ(PI / 2); g.translate(e * 1.02, 2.27, 2.1); add(W, g); }
+    blk(-1.1, -.3, 1.1, 2.2);
   }
   const dchair = () => { // rounded cloth back held by a wooden band, cloth seat, tapered legs
     const W = 'lwal', leg = (a, b, r0, r1) => { const A = new V3(...a), B = new V3(...b), g = new THREE.CylinderGeometry(r1, r0, A.distanceTo(B), 12); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), B.clone().sub(A).normalize())); g.translate(...A.add(B).multiplyScalar(.5).toArray()); add(W, g); };
@@ -286,15 +309,16 @@ const HOUSE = (() => {
   box('bgran', 35.25, 0, 20.95, 35.32, .36, 34.2); box('bgran', 35.32, 0, 34.13, 41.75, .36, 34.2);
   // plinth
   box('accent', 0, -1.5, 7.1, .02, 0, 70.5); box('accent', 4.87, -1.5, 0, 12.5, -.01, .02); box('accent', 12.48, -1.5, 0, 12.52, 0, 16.5); box('accent', 12.5, -1.5, 16.48, 43.25, -.01, 16.5); box('accent', 41.75, -1.5, 35, 41.77, -.01, 70.5); box('accent', 41.75, -1.5, 34.98, 43.25, -.01, 35); box('accent', 0, -1.5, 70.48, 41.75, 0, 70.52); box('accent', 4.85, -1.5, 0, 4.87, 0, 6.75); box('accent', .75, -1.5, 6.73, 4.87, 0, 6.75);
-  flat('paver', 0, -5.77, 48, 16.5, -1); box('cream', 47.9, -1.5, -5.77, 48.15, -.98, 35); poly('paver', [[48.1, -4], [51, -4], [51, 13], [48.1, 13]], -1.5, -1.47); tilt(48.1, -1, 4.5, 0, 0, -.17, () => box('paver', 0, -.05, -8, 3, 0, 8)); floors.push([48, -3.5, 49, 12.5, -1.17], [49, -3.5, 50, 12.5, -1.34]);
+  flat('paver', 0, -5.77, 12.5, 16.5, -1); flat('ptile', 13.5, -4.77, 46.9, 15.5, -1); for (const [a, b, c, d] of [[12.5, -5.77, 47.9, -4.77], [12.5, 15.5, 47.9, 16.5], [12.5, -4.77, 13.5, 15.5], [46.9, -4.77, 47.9, 15.5]]) flat('bgran', a, b, c, d, -1);
+  box('bgran', 47.9, -1.5, -5.77, 48.15, -.98, 16.5); box('cream', 47.9, -1.5, 16.5, 48.15, -.98, 35); poly('ptile', [[48.1, -3.5], [51, -3.5], [51, 12.5], [48.1, 12.5]], -1.5, -1.47); tilt(48.1, -1, 4.5, 0, 0, -.17, () => { box('ptile', 0, -.05, -7.5, 3, 0, 7.5); for (const e of [-8, 7.5]) box('bgran', 0, -.05, e, 3, 0, e + .5); }); floors.push([48, -3.5, 49, 12.5, -1.17], [49, -3.5, 50, 12.5, -1.34]);
 
   wall('z', 0, 70.5, 0, .75, [[8.55, 11.55, 5, 7], [22.7, 27.7, 3, 7], [46.2, 50.2, 5, 7], [53.4, 57.4, 3, 7]], -1);
   wall('x', 4.87, 12.5, 0, .75, [[6.65, 9.7, 5, 7]], -1); wall('z', .75, 6.75, 4.87, 5.25, [[1.05, 3.55, 0, 7]]); wall('x', .75, 11.75, 6.75, 7.1, [], -1);
-  wall('z', .75, 39.25, 11.75, 12.5, [], -1); wall('x', .75, 11.75, 13.1, 13.85, [[9.15, 11.65, 0, 7]]); wall('x', .75, 11.75, 21.9, 22.27, [[8.95, 11.73, 0, 7.5]]);
+  wall('z', .75, 39.25, 11.75, 12.5, [], -1); wall('x', .75, 11.75, 13.1, 13.85, [[7.25, 9.75, 0, 7]]); wall('x', .75, 11.75, 21.9, 22.27, [[7.25, 9.75, 0, 7]]);
   wall('x', .75, 18.1, 39.25, 40, [[8.3, 11.3, 0, 7], [12.75, 17.5, .75, 8.75]]); wall('z', 40, 52, 6.77, 7.16); wall('x', .75, 12.5, 52, 52.75, [[4.1, 6.65, 0, 7]]); blocks.push([12.5, 52, 19.15, 52.3, 0, 11]);
   wall('z', 52.75, 69.75, 11.75, 12.5, [[53.2, 56.2, 0, 7]]);
   wall('x', 12.5, 35.25, 16.5, 17.25, [[13.4, 17.45, 3, 7], [24.5, 28.5, 3, 7]], -1);
-  wall('z', 17.25, 34.2, 34.5, 35.25, [[17.6, 20.9, 0, 7], [22.6, 26.6, 1, 7]]);
+  wall('z', 17.25, 34.2, 34.5, 35.25, [[17.6, 20.9, 0, 7], [27.7, 31.7, 1, 7]]);
   wall('x', 12.5, 30, 34.2, 35); wall('x', 34.5, 41.75, 34.2, 35); wall('z', 35, 39.25, 17.75, 18.1, [[35.5, 38.75, 0, 7.3]]);
   wall('z', 35, 52, 38.1, 38.85, [[35.6, 41.6, 3, 7], [48.5, 51.8, 0, 7]]);
   wall('x', 23.5, 31, 52, 52.75, [[25.8, 28.8, 0, 7]]); wall('x', 35, 41.75, 52, 52.75);
@@ -308,7 +332,7 @@ const HOUSE = (() => {
   // (sage panel leaves the window clear)
   // bathroom wall tiles, 7 ft high
   const tileBath = (x0, z0, x1, z1, gaps) => { const t = .03, seg = (ax, a, b, w0, w1, holes) => { let p = a; for (const [c, d, y0, y1] of holes) { box2('bathTile', ax, p, c, w0, w1, 0, 7.2); box2('bathTile', ax, c, d, w0, w1, 0, y0); box2('bathTile', ax, c, d, w0, w1, y1, 7.2); p = d; } box2('bathTile', ax, p, b, w0, w1, 0, 7.2); }; seg('x', x0, x1, z0, z0 + t, gaps.n || []); seg('x', x0, x1, z1 - t, z1, gaps.s || []); seg('z', z0, z1, x0, x0 + t, gaps.w || []); seg('z', z0, z1, x1 - t, x1, gaps.e || []); };
-  tileBath(.75, 7.1, 11.75, 13.1, { s: [[9.15, 11.65, 0, 7]], w: [[8.55, 11.55, 5, 7]] }); tileBath(.75, 40, 6.77, 52, { s: [[4.1, 6.65, 0, 7]], w: [[46.2, 50.2, 5, 7]] }); tileBath(24.25, 58.75, 30.25, 69.75, { w: [[62, 64.5, 0, 7]], s: [[25.2, 28.8, 5, 7]] }); tileBath(5.25, .75, 11.75, 6.75, { n: [[6.65, 9.7, 5, 7]], w: [[1.05, 3.55, 0, 7]] });
+  tileBath(.75, 7.1, 11.75, 13.1, { s: [[7.25, 9.75, 0, 7]], w: [[8.55, 11.55, 5, 7]] }); tileBath(.75, 40, 6.77, 52, { s: [[4.1, 6.65, 0, 7]], w: [[46.2, 50.2, 5, 7]] }); tileBath(24.25, 58.75, 30.25, 69.75, { w: [[62, 64.5, 0, 7]], s: [[25.2, 28.8, 5, 7]] }); tileBath(5.25, .75, 11.75, 6.75, { n: [[6.65, 9.7, 5, 7]], w: [[1.05, 3.55, 0, 7]] });
 
   // columns
   for (const [a, b, c, d] of [[0, -5.77, .75, -4.6], [11.75, -5.77, 13, -5], [28.8, -5.77, 30, -5], [46.8, -5.77, 48, -5], [46.8, 16.5, 48, 17.25], [46.8, 34.2, 48, 35]]) { box('accent', a, -1.5, b, c, .8, d); box('wallOut', a, .8, b, c, H, d); blocks.push([a, b, c, d, -1.5, H]); }
@@ -317,17 +341,17 @@ const HOUSE = (() => {
 
   // skirting
   const sk = (ax, a, b, f, d) => box2('skirt', ax, a, b, d > 0 ? f : f - .05, d > 0 ? f + .05 : f, 0, .33);
-  sk('x', 12.5, 34.5, 17.25, 1); sk('z', 20.9, 34.2, 34.5, -1); sk('x', 12.5, 30, 34.2, -1); sk('z', 17.25, 34.2, 12.5, 1); sk('x', 18.1, 30, 35, 1); sk('z', 35, 48.5, 38.1, -1); sk('z', 22.27, 39.25, .78, 1); sk('z', 22.27, 39.25, 11.75, -1); sk('x', .75, 8.3, 39.25, -1); sk('z', 56.2, 67, 11.75, -1); sk('z', 58.75, 69.75, 12.53, 1); sk('x', 12.5, 20, 58.75, 1); sk('z', 58.75, 62, 23.5, -1); sk('z', 64.5, 69.75, 23.5, -1); sk('x', 12.5, 24, 69.75, -1); sk('x', 12.5, 20, 58, -1); sk('z', 52.75, 58, 23.5, -1); sk('x', 23.5, 25.8, 52, -1); sk('x', 28.8, 31, 52, -1); sk('z', 53, 69, 31, 1);
+  sk('z', 15.85, 19.9, .76, 1); sk('x', 12.5, 34.5, 17.25, 1); sk('z', 20.9, 34.2, 34.5, -1); sk('x', 12.5, 30, 34.2, -1); sk('z', 17.25, 34.2, 12.5, 1); sk('x', 18.1, 30, 35, 1); sk('z', 35, 48.5, 38.1, -1); sk('z', 22.27, 39.25, .78, 1); sk('z', 22.27, 39.25, 11.75, -1); sk('x', .75, 8.3, 39.25, -1); sk('z', 56.2, 67, 11.75, -1); sk('z', 58.75, 69.75, 12.53, 1); sk('x', 12.5, 20, 58.75, 1); sk('z', 58.75, 62, 23.5, -1); sk('z', 64.5, 69.75, 23.5, -1); sk('x', 12.5, 24, 69.75, -1); sk('x', 12.5, 20, 58, -1); sk('z', 52.75, 58, 23.5, -1); sk('x', 23.5, 25.8, 52, -1); sk('x', 28.8, 31, 52, -1); sk('z', 53, 69, 31, 1);
 
   // windows
   win('z', 8.55, 11.55, 0, .75, 5, 7); win('z', 22.7, 27.7, 0, .75, 3, 7, 3); win('z', 46.2, 50.2, 0, .75, 5, 7); win('z', 53.4, 57.4, 0, .75, 3, 7);
-  win('x', 6.65, 9.7, 0, .75, 5, 7); win('x', 13.4, 17.45, 16.5, 17.25, 3, 7); win('x', 24.5, 28.5, 16.5, 17.25, 3, 7); win('z', 22.6, 26.6, 34.5, 35.25, 1, 7, 3, 'teak'); box('teak', 34.78, 2.35, 22.6, 34.98, 2.5, 26.6); // 4 ft wide, 6 ft high, 1 ft from the floor, top in line with the door
+  win('x', 6.65, 9.7, 0, .75, 5, 7); win('x', 13.4, 17.45, 16.5, 17.25, 3, 7); win('x', 24.5, 28.5, 16.5, 17.25, 3, 7); win('z', 27.7, 31.7, 34.5, 35.25, 1, 7, 3, 'teak'); box('teak', 34.78, 2.35, 27.7, 34.98, 2.5, 31.7); // 4 ft wide, 6 ft high, 1 ft from the floor, top in line with the door
   win('z', 35.6, 41.6, 38.1, 38.85, 3, 7, 3); win('z', 54.4, 58.3, 41, 41.75, 3.6, 7, 2, 'white'); win('x', 19.15, 23.2, 69.75, 70.5, 3, 7); win('x', 25.2, 28.8, 69.75, 70.5, 5, 7); win('x', 32, 34.2, 69.75, 70.5, 3.6, 7, 1, 'white'); win('x', 37.2, 39.4, 69.75, 70.5, 3.6, 7, 1, 'white');
   // doors
   door('z', 17.6, 20.9, 34.5, 35.25, 0, -1, 'teak', 7);
   for (let i = 0; i < 9; i++) box('teak', 31.68, .08 + i * .74, 17.74, 34.42, .8 + i * .74, 18); for (const z of [17.62, 18.12]) { cyl('steel', 32, 1.9, z, 5.2, .055, .055, 12); for (const y of [2.3, 4.8]) box('steel', 31.97, y - .03, Math.min(z, 17.87), 32.03, y + .03, Math.max(z, 17.87)); } // horizontal planks and long steel handles // main door
   for (const [y0, y1, z0, z1] of [[0, 7.18, 17.38, 17.62], [0, 7.18, 20.88, 21.12], [6.98, 7.18, 17.38, 21.12]]) box('teak', 34.4, y0, z0, 35.36, y1, z1);
-  door('x', 8.3, 11.3, 39.25, 40, 1, -1, 'walnut'); door('x', 9.15, 11.65, 13.1, 13.85, 1, -1, 'walnut'); door('x', 4.1, 6.65, 52, 52.75, 1, -1, 'walnut'); door('z', 53.2, 56.2, 11.75, 12.5, 0, -1, 'walnut'); door('x', 20, 23, 58, 58.75, 1, 1, 'walnut'); door('z', 62, 64.5, 23.5, 24.25, 1, -1, 'walnut'); door('z', 1.05, 3.55, 4.87, 5.25, 0, 1, 'walnut');
+  door('x', 8.3, 11.3, 39.25, 40, 1, -1, 'walnut'); door('x', 7.25, 9.75, 13.1, 13.85, 1, -1, 'walnut'); door('x', 7.25, 9.75, 21.9, 22.27, 1, 1, 'walnut'); door('x', 4.1, 6.65, 52, 52.75, 1, -1, 'walnut'); door('z', 53.2, 56.2, 11.75, 12.5, 0, -1, 'walnut'); door('x', 20, 23, 58, 58.75, 1, 1, 'walnut'); door('z', 62, 64.5, 23.5, 24.25, 1, -1, 'walnut'); door('z', 1.05, 3.55, 4.87, 5.25, 0, 1, 'walnut');
   // pooja double door, back double door
   for (const [a, b, w0, w1, m, h] of [[35.5, 38.75, 17.75, 18.1, 'walnut', 7.3], [48.5, 51.8, 38.1, 38.85, 'walnut', 7]]) { const f = .18; box(m, w0 - .06, 0, a, w1 + .06, h, a + f); box(m, w0 - .06, 0, b - f, w1 + .06, h, b); box(m, w0 - .06, h - f, a, w1 + .06, h, b); const L = (b - a) / 2 - f, s = w0 < 20 ? [w1 + .06, w1 + .06 + L] : [w0 - .06 - L, w0 - .06]; for (const z of [a + f, b - f - .12]) { if (w0 < 20) { box('glassF', s[0], .04, z + .03, s[1], h - .2, z + .09); for (const [p, q, y0, y1] of [[s[0], s[0] + .14, .04, h - .2], [s[1] - .14, s[1], .04, h - .2], [s[0], s[1], .04, .5], [s[0], s[1], 3, 3.5], [s[0], s[1], h - .4, h - .2]]) box(m, p, y0, z, q, y1, z + .12); } else box(m, s[0], .04, z, s[1], h - .2, z + .12); if (w0 > 20) for (let y = 1; y < h - 1; y += 1.1) ball('brass', (s[0] + s[1]) / 2, y, z + (z < (a + b) / 2 ? .14 : 0), .07); } }
   // mango-leaf thoranam over the main door
@@ -387,10 +411,7 @@ const HOUSE = (() => {
   rod('steel', [.42, -1, -2.6], [.42, 2.1, -2.6], .05); rod('steel', [.42, 2.05, -2.6], [.85, 2.05, -2.6], .05); rod('steel', [.85, 2.07, -2.6], [.85, 1.8, -2.6], .045); lathe('blueP', 4.3, -.97, -1.2, [[0, 0], [.42, 0], [.52, .95], [.56, .95], [.45, .03], [0, .06]]); cyl('steel', 2.6, -.97, -1.1, -.955, .18);
 
   // ================= SIT-OUT =================
-  at(38.6, 29.6, PI / 2, () => { // wooden swing (oonjal)
-    rbox('walnut', -3.2, 1.45, -.2, 3.2, 1.7, 2.1, .08); for (const x of [-3, 3]) { box('walnut', x - .12, 1.7, -.1, x + .12, 3.6, .1); box('walnut', x - .1, 2.5, 0, x + .1, 2.65, 1.9); box('walnut', x - .1, 1.7, 1.75, x + .1, 2.55, 1.95); for (const z of [0, 1.85]) { for (let y = 2.6; y < 10.9; y += .2) { const g = new THREE.TorusGeometry(.085, .022, 5, 8); if (Math.round(y * 5) % 2) g.rotateY(PI / 2); g.translate(x, y + .1, z); add('brass', g); } ball('brass', x, 2.65, z, .13); cyl('brass', x, 10.85, z, 11, .2); } }
-    box('walnut', -3, 3.4, -.09, 3, 3.65, .09); box('walnut', -3, 2.1, -.07, 3, 2.25, .07); for (let x = -2.7; x < 2.8; x += .45) cyl('walnut', x, 2.2, 0, 3.45, .06, .06, 8); rbox('mustard', -2.9, 1.7, .1, 2.9, 2, 2, .14); tilt(-2.2, 2, .35, -.25, 0, 0, () => rbox('rust', -.6, 0, 0, .6, 1.1, .35, .17)); tilt(2.2, 2, .35, -.25, 0, 0, () => rbox('green', -.6, 0, 0, .6, 1.1, .35, .17)); blk(-3.2, -.2, 3.2, 2.1);
-  });
+  for (const z of [27.9, 31.5]) at(36.5, z, PI / 2, oldChair); // two old-style chairs in front of the window
   pot(36.3, 0, 22.2, .75, 1.5); plant('broad', 36.3, 1.3, 22.2, 1); pot(42.3, 0, 33.4, .7, 1.4); plant('broad', 42.3, 1.2, 33.4, .8); pot(42.4, 0, 17.9, .6, 1.2, 'potW'); plant('snake', 42.4, 1, 17.9, .9); blk(35.6, 21.5, 37, 22.9); blk(41.6, 32.7, 43, 34.1);
   light(39.4, 21, 28); light(41.6, 29.5, 28); light(45.6, 25.8, 16); light(40.3, 43, 14);
 
@@ -405,7 +426,7 @@ const HOUSE = (() => {
     books(5.2, S(0), .3, 6, 1); vase('bronze', 6.4, S(0), .6, .65); books(5.4, S(1), .3, 3, 0); books(5.15, S(2), .3, 5, 1); lathe('brass', 6.4, S(2), .6, [[0, 0], [.2, 0], [.36, .3], [.32, .3], [0, .06]]); vase('black', 5.8, S(3), .6, .75); sprig(5.8, S(3) + .75, .6, .5, 9);
     box('black', -3.05, 3.05, .14, 3.05, 6.55, .28); pic('tv', 0, 4.8, .285, 5.94, 3.34); vase('ceramic', -4.05, 1.54, .85, 1.15); sprig(-4.05, 2.7, .85, 1, 14); vase('stoneP', 4, 1.54, .85, .7); box('black', -1.6, 1.54, .7, 1.6, 1.78, 1.05); blk(-7, 0, 7, 1.8); });
   lights.push([18.4, 8.8, 32.7, 2.2], [21.3, 8.8, 32.7, 2.2], [24.2, 8.8, 32.7, 2.2]);
-  curtain('x', 13.4, 17.45, 17.25, 1, .3, 8); curtain('x', 24.5, 28.5, 17.25, 1, .3, 8); curtain('z', 22.9, 26.3, 34.5, -1, .3, 7.9);
+  curtain('x', 13.4, 17.45, 17.25, 1, .3, 8); curtain('x', 24.5, 28.5, 17.25, 1, .3, 8); curtain('z', 28, 31.4, 34.5, -1, .3, 7.9);
   at(20.9, 17.3, 0, () => frame(3.4, 2.2, 4.4)); pot(14.6, 0, 19, .7, 1.4, 'potW'); plant('snake', 14.6, 1.2, 19, .85); blk(13.9, 18.3, 15.3, 19.7); pot(13.6, 0, 33, .6, 1.2); plant('snake', 13.6, 1, 33, .9);
   at(12.51, 27.2, PI / 2, () => { // west wall: plain white, two photo frames, one small frame and a clock
     const f = (x, y, w, h, a) => { for (const [p, q, u, v] of [[-w / 2 - .08, w / 2 + .08, y - .08, y], [-w / 2 - .08, w / 2 + .08, y + h, y + h + .08], [-w / 2 - .08, -w / 2, y, y + h], [w / 2, w / 2 + .08, y, y + h]]) box('lwal', x + p, u, 0, x + q, v, .1); picA('arts', x, y + h / 2, .05, w, h, a); };
@@ -461,8 +482,8 @@ const HOUSE = (() => {
     rbox('beero', -1.55, .3, 0, 1.55, 6.6, 1.65, .05); box('iron', -1.5, 0, .1, 1.5, .3, 1.55); box('iron', -.015, .4, 1.64, .015, 6.5, 1.665); for (const x of [-1.42, .1]) for (const [a, b] of [[.5, 3.1], [3.3, 6.4]]) rbox('beero', x, a, 1.6, x + 1.32, b, 1.7, .04); box('steel', .16, 3.3, 1.7, .32, 3.9, 1.76); rod('steel', [.24, 3.25, 1.86], [.24, 3.95, 1.86], .035); cyl('steel', .24, 2.95, 1.72, 3.05, .06); blk(-1.55, 0, 1.55, 1.8); });
   at(11.72, 30.9, -PI / 2, () => { box('ash', -2.4, 1.3, 0, 2.4, 2, 1.2); for (const x of [-2.36, .02]) box('ivory', x, 1.34, 1.2, x + 2.34, 1.96, 1.24); box('black', -1.9, 3.3, 0, 1.9, 5.4, .1); pic('tv', 0, 4.35, .11, 3.7, 2); blk(-2.4, 0, 2.4, 1.2); });
   curtain('z', 22.7, 27.7, .8, 1, .3, 7.9, 'taupe'); lathe('taupe', 2.5, 0, 24.3, [[0, 0], [.72, 0], [.8, .12], [.8, 1.3], [.68, 1.45], [0, 1.5]], 30); for (let i = 0; i < 26; i++) { const t = i / 26 * PI * 2; rod('taupe', [2.5 + Math.cos(t) * .8, .06, 24.3 + Math.sin(t) * .8], [2.5 + Math.cos(t) * .8, 1.32, 24.3 + Math.sin(t) * .8], .055, 5); } blk(1.7, 23.5, 3.3, 25.1); light(4, 26.5, 17); light(8.7, 26.5, 17); light(4, 35, 17); light(8.7, 35, 17); flat('rugB', 1.6, 25.6, 9.4, 36, .02);
-  at(4.8, 13.85, 0, () => wardrobe4(8)); at(4.8, 21.9, PI, () => wardrobe4(8));
-  at(.76, 17.88, PI / 2, dressUnit); lights.push([2.7, 7, 17.9, 5]);
+  at(4, 13.85, 0, () => wardrobe4(6.5)); at(4, 21.9, PI, () => wardrobe4(6.5)); // 6.5 ft each, four equal doors
+  at(11.74, 17.875, -PI / 2, eastUnit); lights.push([8.9, 5.5, 18.1, 5]);
   light(6.2, 17.8, 24);
   wetArea(.75, 7.1, 4.75, 13.1, 'z', 4.75, 7.13, 10.7); at(.78, 8.2, PI / 2, shower); at(6.4, 7.13, 0, wc); at(9.8, 7.13, 0, () => vanity(2.8)); light(3, 10, 14); light(8.5, 10, 16);
 
@@ -571,8 +592,8 @@ const HOUSE = (() => {
   // ---------- rooms for the menu ----------  view: x, z, look at x, y, z
   const rooms = [
     { id: 'gate', n: 'Road and gates', d: 'Car gate at the north-east corner, small gate facing the main door', v: [78.5, 16, 40, 4.6, 16.5], b: [60, -40, 120, 110] },
-    { id: 'parking', n: 'Car parking', d: "35'6\" x 22'3\", roof ends at the pillar line", v: [56, 14.5, 30, 1.5, 2], b: [12.5, -6, 60, 16.5] },
-    { id: 'sitout', n: 'Sit-out', d: "17' x 8', window 4' x 6', white floor with black granite steps", v: [51.6, 27.4, 38, 2, 24.2], b: [35.25, 16.5, 48, 35] },
+    { id: 'parking', n: 'Car parking', d: "35'6\" x 22'3\", dark grey tile with black granite border", v: [56, 14.5, 30, 1.5, 2], b: [12.5, -6, 60, 16.5] },
+    { id: 'sitout', n: 'Sit-out', d: "17' x 8', two old-style chairs, window 4' x 6', white floor with black granite steps", v: [51.6, 27.4, 38, 2, 24.2], b: [35.25, 16.5, 48, 35] },
     { id: 'front', n: 'Front yard', d: 'Open to the sky, from the gates to the pillars', v: [63.4, 14.6, 49, 4, 33], b: [48, 16.5, 60, 38] },
     { id: 'hall', n: 'Hall', d: "22' x 17', three walnut wood sofas, plain white wall with frames and a clock", v: [32.3, 19.4, 18, 2.6, 30.5], b: [12.5, 17.25, 35.2, 34.6] },
     { id: 'wwall', n: 'Hall west wall', d: 'Plain white wall, photo frames and a clock', v: [24.5, 24.4, 12.6, 3.6, 26], b: [0, 0, 0, 0] },
@@ -581,8 +602,8 @@ const HOUSE = (() => {
     { id: 'pooja', n: 'Pooja', d: "5'3\" x 4'3\", seven Tanjore paintings, drawers, wooden ceiling", v: [19.4, 36.3, 13, 3.9, 38.1], b: [12.5, 35, 21, 39.3] },
     { id: 'garden', n: 'Stair garden', d: 'Second step becomes a thinnai with the plants, clear walkway to bedroom 3', v: [21.4, 43.4, 11, 3.6, 46.6], b: [7.16, 40, 19.15, 52] },
     { id: 'bed3', n: 'Bedroom 3', d: "17' x 11', bed and steel bureau face east", v: [10.6, 37.9, 2, 2.5, 28], b: [.75, 22.27, 11.75, 39.25] },
-    { id: 'dress', n: 'Dressing room', d: "11' x 8', wardrobes on both sides, half-moon mirror unit on the west wall", v: [11, 18.2, 1, 3.6, 17.7], b: [.75, 13.85, 11.75, 22.2] },
-    { id: 'bath3', n: 'Bedroom 3 washroom', d: "Wet area 4' x 6', dry area 7' x 6'", v: [9.3, 12.1, 3.6, 2.4, 8], b: [.75, 7.1, 11.75, 13.8] },
+    { id: 'dress', n: 'Dressing room', d: "11' x 8', 4-door cupboards on both sides, 7' lit mirror, rack and cupboards on the east wall", v: [1.7, 17.9, 11.5, 4.3, 17.7], b: [.75, 13.85, 11.75, 22.2] },
+    { id: 'bath3', n: 'Bedroom 3 washroom', d: "Wet area 4' x 6', dry area 7' x 6'", v: [8.4, 12, 3.6, 2.4, 8], b: [.75, 7.1, 11.75, 13.8] },
     { id: 'master', n: 'Master bedroom', d: "11' x 17', full cupboard on the left wall", v: [10.7, 54, 3, 2.5, 65], b: [.75, 52.75, 12.4, 69.75] },
     { id: 'mbath', n: 'Master washroom', d: "Wet area 6' x 4', dry area 6' x 8'", v: [5.6, 51.2, 2.2, 2.8, 43.5], b: [.75, 40, 6.77, 52.7] },
     { id: 'small', n: 'Small bedroom', d: "11' x 11', bed faces east", v: [22.2, 61.6, 14, 2.6, 66.4], b: [12.5, 58.4, 23.9, 69.75] },
@@ -605,7 +626,7 @@ const HOUSE = (() => {
   ];
   // guided tour: legs are separated by a short fade. Each stop: x, z, look x,y,z, seconds to stay, room id
   const tour = [
-    [[80, 14, 40, 5, 16.5, 3, 'gate'], [68, 19.2, 40, 4, 17, 1, 'gate'], [63.6, 18.9, 50, 4, 36, 3.5, 'front'], [56, 18.6, 30, 1.5, 3, 3, 'parking'], [49.5, 19.2, 38, 3.4, 21, .5, 'sitout'], [44.2, 20, 38.5, 2.6, 30, 3.5, 'sitout'], [37.4, 19.3, 30, 4, 20, 0, 'sitout'], [32.4, 19.7, 18, 2.6, 28, 4, 'hall'], [31.6, 26, 20, 3, 33, 3.5, 'hall'], [32.3, 34.6, 30, 3.4, 44, 0, 'hall'], [35.2, 40.6, 38.1, 3.9, 45.4, 3.5, 'basin'], [34, 37.2, 24, 2.6, 46, 4, 'dining'], [22.6, 36.9, 12, 4, 37.1, 3.5, 'pooja'], [16.4, 36.7, 15, 3.2, 41, 4, 'pooja'], [20.4, 37, 15, 4, 42, 0, 'pooja'], [21.6, 42.6, 11, 4, 46, 4, 'garden'], [18.4, 42.9, 12.5, 14, 45.5, 3, 'garden'], [12.2, 42.9, 9.8, 4.5, 39, 0, 'garden'], [9.75, 42.4, 9, 4, 34, 0, 'garden'], [9.4, 37.7, 3, 2.6, 28, 4, 'bed3'], [9.4, 27.4, 10.2, 3.6, 14, 0, 'bed3'], [10.3, 22.8, 10, 3.6, 12, .5, 'dress'], [10.6, 18.2, 1, 3.6, 17.7, 4, 'dress'], [10.3, 14, 9, 3.6, 8, 0, 'dress'], [9.6, 11.8, 3, 3.2, 9.2, 4, 'bath3']],
+    [[80, 14, 40, 5, 16.5, 3, 'gate'], [68, 19.2, 40, 4, 17, 1, 'gate'], [63.6, 18.9, 50, 4, 36, 3.5, 'front'], [56, 18.6, 30, 1.5, 3, 3, 'parking'], [49.5, 19.2, 38, 3.4, 21, .5, 'sitout'], [44.2, 20, 38.5, 2.6, 30, 3.5, 'sitout'], [37.4, 19.3, 30, 4, 20, 0, 'sitout'], [32.4, 19.7, 18, 2.6, 28, 4, 'hall'], [31.6, 26, 20, 3, 33, 3.5, 'hall'], [32.3, 34.6, 30, 3.4, 44, 0, 'hall'], [35.2, 40.6, 38.1, 3.9, 45.4, 3.5, 'basin'], [34, 37.2, 24, 2.6, 46, 4, 'dining'], [22.6, 36.9, 12, 4, 37.1, 3.5, 'pooja'], [16.4, 36.7, 15, 3.2, 41, 4, 'pooja'], [20.4, 37, 15, 4, 42, 0, 'pooja'], [21.6, 42.6, 11, 4, 46, 4, 'garden'], [18.4, 42.9, 12.5, 14, 45.5, 3, 'garden'], [12.2, 42.9, 9.8, 4.5, 39, 0, 'garden'], [9.75, 42.4, 9, 4, 34, 0, 'garden'], [9.4, 37.7, 3, 2.6, 28, 4, 'bed3'], [9.4, 27.4, 10.2, 3.6, 14, 0, 'bed3'], [8.5, 24, 8.5, 3.6, 12, .5, 'dress'], [8.5, 18, 5, 3.8, 17.9, 0, 'dress'], [3, 17.9, 11.5, 4, 17.8, 5, 'dress'], [8.5, 17.4, 8.5, 3.8, 10, 0, 'dress'], [8.5, 14.4, 8, 3.6, 8, 0, 'dress'], [8.4, 11.8, 3, 3.2, 9.2, 4, 'bath3']],
     [[21.4, 49.6, 20.5, 4, 58, .5, 'dining'], [21, 55.2, 14, 4, 54.8, 0, 'dining'], [13.8, 54.8, 6, 3.4, 57, 0, 'dining'], [10.2, 54.5, 2.6, 2.5, 63, 4, 'master'], [9.6, 58.6, 5, 4, 69, 3, 'master'], [9.6, 55, 5.4, 4, 50, 0, 'master'], [5.4, 54, 4.6, 4, 48, 0, 'master'], [5.4, 51, 2.4, 3, 43.6, 3.5, 'mbath']],
     [[21.4, 55, 21.4, 4, 64, 0, 'small'], [21.6, 60.4, 14, 2.6, 65.8, 4, 'small'], [22.2, 63.2, 28, 3.6, 63.2, 0, 'small'], [25.7, 63.1, 28.8, 2.8, 61, 2, 'sbath'], [26, 61.6, 28, 3, 69, 4, 'sbath']],
     [[23.2, 47.8, 27.6, 4, 52.4, 3.5, 'lift']],

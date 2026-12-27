@@ -81,6 +81,8 @@
     terra: () => mk(512, (x, n) => { x.fillStyle = '#ab8269'; x.fillRect(0, 0, n, n); cloud(x, n, n, ['#96705855', '#c09a7f55'], 40, 110); speck(x, n, n, ['#8a6450', '#c9a78f'], 2500, .5, 1.6); tiles(n, 4, '#8c6a55', 3)(x); }),
     marble: () => mk(1024, (x, n) => { x.fillStyle = '#ebe7de'; x.fillRect(0, 0, n, n); cloud(x, n, n, ['#d8d1c440', '#f4f0e855', '#d2cabb38'], 60, 150); x.strokeStyle = '#a89c86'; for (let i = 0; i < 16; i++) { x.globalAlpha = rnd(.1, .28); x.lineWidth = rnd(.7, 2); let a = rnd(n), b = rnd(n); x.beginPath(); x.moveTo(a, b); for (let j = 0; j < 14; j++) { a += rnd(-15, 60); b += rnd(-25, 45); x.lineTo(a, b); } x.stroke(); } x.globalAlpha = 1; tiles(n, 2, '#c2b9a8', 3)(x); }),
     anti: () => mk(512, (x, n) => { x.fillStyle = '#928c82'; x.fillRect(0, 0, n, n); speck(x, n, n, ['#7c766d', '#aaa499', '#6d685f'], 5000, .6, 2); tiles(n, 2, '#77716a', 4)(x); }),
+    ptile: () => mk(1024, (x, n) => { x.fillStyle = '#434548'; x.fillRect(0, 0, n, n); cloud(x, n, n, ['#393b3e55', '#4d4f5350', '#3f414455'], 80, 150); speck(x, n, n, ['#55575b', '#333538', '#5d5f63'], 4200, .5, 1.6); tiles(n, 4, '#28292b', 3)(x); }),
+    cane: () => mk(256, (x, n) => { x.fillStyle = '#6b4a28'; x.fillRect(0, 0, n, n); x.lineCap = 'butt'; const k = n / 4; for (const [c, w] of [['#8f6a3a', 15], ['#d9b377', 11]]) { x.strokeStyle = c; x.lineWidth = w; for (let i = -1; i <= 9; i++) { for (const [p, q, u, v] of [[i * k, 0, i * k, n], [0, i * k, n, i * k], [i * k - n, 0, i * k, n], [i * k, 0, i * k - n, n]]) { x.beginPath(); x.moveTo(p, q); x.lineTo(u, v); x.stroke(); } } } }),
     paver: () => mk(512, (x, n) => { x.fillStyle = '#7d6e60'; x.fillRect(0, 0, n, n); const h = n / 8, w = n / 4; for (let j = 0; j < 8; j++) for (let i = -1; i < 5; i++) { x.fillStyle = ['#b3a391', '#a99886', '#bbab98', '#a08d7b', '#b09a86'][(i * 3 + j * 7 + 9) % 5]; x.fillRect(i * w + (j % 2) * w / 2 + 2, j * h + 2, w - 4, h - 4); } speck(x, n, n, ['#8a7b6c', '#cfc1b0'], 3500, .5, 1.5); }),
     grass: () => mk(512, (x, n) => { x.fillStyle = '#56752f'; x.fillRect(0, 0, n, n); cloud(x, n, n, ['#45642755', '#6f8f4055'], 40, 90); for (let i = 0; i < 9000; i++) { x.strokeStyle = ['#7ba046', '#48692a', '#8fb256', '#3d5b24'][i % 4]; x.globalAlpha = .6; const a = rnd(n), b = rnd(n); x.beginPath(); x.moveTo(a, b); x.lineTo(a + rnd(-3, 3), b - rnd(3, 8)); x.stroke(); } x.globalAlpha = 1; }),
     mosaic: () => mk(256, (x, n) => { x.fillStyle = '#8b9296'; x.fillRect(0, 0, n, n); const k = n / 12; for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) { x.fillStyle = ['#56656c', '#627178', '#4c5b62', '#6b7a80'][(i * 5 + j * 7 + (i * j) % 3) % 4]; x.fillRect(i * k + 1, j * k + 1, k - 2, k - 2); } }),
@@ -135,9 +137,9 @@
   }
   const mats = {}; let env = null;
   function mat(n) {
-    if (mats[n]) return mats[n]; const d = HOUSE.MAT[n]; let m; d.wall = /^wall/.test(n); d.plain = !/^(tile|sitTile|bathFloor|wetTile|rug|rugB|black|paver|soil|iron|tyre)$/.test(n);
+    if (mats[n]) return mats[n]; const d = HOUSE.MAT[n]; let m; d.wall = /^wall/.test(n); d.plain = !/^(tile|sitTile|bathFloor|wetTile|rug|rugB|black|paver|ptile|soil|iron|tyre)$/.test(n);
     if (d.glow) { m = new T.MeshBasicMaterial({ color: lin(d.c).multiplyScalar(d.glow), map: d.t ? texOf(d.t) : null }); m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + TONE).replace('#include <tonemapping_fragment>', 'if(uTone>.5) gl_FragColor.rgb=film(gl_FragColor.rgb);'); }; }
-    else { m = patch(new T.MeshStandardMaterial({ color: lin(d.c), roughness: d.r ?? .8, metalness: LITE ? 0 : d.m || 0, map: d.t ? texOf(d.t) : null, side: d.two ? T.DoubleSide : T.FrontSide }), d); if (d.glass) Object.assign(m, { transparent: true, opacity: .16, depthWrite: false }); if (d.decal) Object.assign(m, { transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false }); }
+    else { m = patch(new T.MeshStandardMaterial({ color: lin(d.c), roughness: d.r ?? .8, metalness: LITE ? 0 : d.m || 0, map: d.t ? texOf(d.t) : null, side: d.two ? T.DoubleSide : T.FrontSide }), d); m.envMapIntensity = d.env ?? 1; if (d.glass) Object.assign(m, { transparent: true, opacity: .16, depthWrite: false }); if (d.decal) Object.assign(m, { transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false }); }
     return mats[n] = m;
   }
 
@@ -234,7 +236,7 @@
   // ---------- start ----------
   const say = (t, p) => { $('step').textContent = t; $('load').style.width = p + '%'; }, wait = () => new Promise(r => setTimeout(r, 30));
   async function start() {
-    say('Loading the light', 25); const res = await fetch('/home/test/light.png?v=t3'); if (!res.ok) throw new Error('light.png ' + res.status); const im = new Image(); im.src = URL.createObjectURL(await res.blob()); await Promise.all([im.decode(), document.fonts?.load('700 60px "Hind Madurai"', 'ஓம்').catch(() => 0)]);
+    say('Loading the light', 25); const res = await fetch('/home/test/light.png?v=t4'); if (!res.ok) throw new Error('light.png ' + res.status); const im = new Image(); im.src = URL.createObjectURL(await res.blob()); await Promise.all([im.decode(), document.fonts?.load('700 60px "Hind Madurai"', 'ஓம்').catch(() => 0)]);
     const v = new T.Texture(im); v.flipY = false; v.generateMipmaps = false; v.minFilter = v.magFilter = T.LinearFilter; v.encoding = T.LinearEncoding; v.needsUpdate = true; U.uVol.value = v;
     say('Building the rooms', 50); await wait(); drawBase(); build(); size(); say('Laying tiles and furniture', 75); await wait();
     for (const m of Object.values(mats)) if (m.map) { R.initTexture(m.map); await wait(); alive(); } // one picture at a time, so a small device is not asked for everything at once
