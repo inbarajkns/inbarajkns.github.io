@@ -28,7 +28,7 @@ const HOUSE = (() => {
     honey: { c: '#ffffff', avg: '#a8703c', r: .3, t: 'honey', s: 4, grain: 1 }, slab: { c: '#ffffff', avg: '#a8703c', r: .16, t: 'slab', own: 1 }, tan: { c: '#b98256', r: .5 }, ash: { c: '#ffffff', avg: '#b39a83', r: .5, t: 'ash', s: 4, grain: 1 }, ivory: { c: '#e3d8c8', r: .4 }, greige: { c: '#8b817a', r: .45 }, slat: { c: '#7d6f65', r: .6 }, slatB: { c: '#4a413b', r: .8 }, bronze: { c: '#8f6c4a', r: .35, m: .8 },
     rugB: { c: '#ffffff', avg: '#bcae9f', r: 1, t: 'rugb', s: 6 }, quilt: { c: '#d8cbbb', r: 1, t: 'weave', s: 1 }, taupe: { c: '#8b7767', r: 1, t: 'weave', s: 1, two: 1 }, stoneP: { c: '#d8c9b3', r: .3, t: 'soft', s: 2 }, sunburst: { c: '#ffffff', avg: '#cfb999', r: .55, t: 'sunburst', own: 1 }, balaji: { c: '#ffffff', avg: '#8d7a66', r: .4, t: 'balaji', own: 1 }, warm: { c: '#ffdda8', glow: 1.9 },
     glass: { c: '#cfe3e6', r: .05, glass: 1 }, glassDark: { c: '#1d2529', r: .06 }, glow: { c: '#fff3dc', glow: 2.2 }, flame: { c: '#ffb43c', glow: 3 },
-    carA: { c: '#f1f1ee', r: .2 }, carB: { c: '#7c1f24', r: .2 }, carC: { c: '#8f979c', r: .22 }, tyre: { c: '#1a1a1b', r: .9 }, upvc: { c: '#f4f5f4', r: .25 }, glassF: { c: '#dfe9ea', r: .15 }, tail: { c: '#a51c1c', r: .3 },
+    carCurvv: { c: '#ffffff', avg: '#5d161c', r: .2, t: 'carCurvv', own: 1, cut: 1, env: .75 }, carCity: { c: '#ffffff', avg: '#b9bcbc', r: .18, t: 'carCity', own: 1, cut: 1 }, cityW: { c: '#eef0f0', r: .18 }, well: { c: '#0c0c0d', r: 1, two: 1 }, wheelD: { c: '#17181a', r: .35 }, alloy: { c: '#c9cccf', r: .3 }, chrome: { c: '#c6cace', r: .15 }, drl: { c: '#f3f7ff', glow: 2.2 }, tailG: { c: '#ff2a20', glow: 1.2 }, lamp: { c: '#e9f0fa', glow: 1.3 }, tyre: { c: '#1a1a1b', r: .9 }, upvc: { c: '#f4f5f4', r: .25 }, glassF: { c: '#dfe9ea', r: .15 }, tail: { c: '#a51c1c', r: .3 },
     tv: { c: '#ffffff', avg: '#223344', glow: .55, t: 'tv', own: 1 }, om: { c: '#ffffff', avg: '#a87a3a', r: .4, t: 'om', own: 1 }, kolam: { c: '#ffffff', r: 1, t: 'kolam', own: 1, decal: 1 }, art: { c: '#ffffff', avg: '#c98f5e', r: .8, t: 'art', own: 1 }, sign: { c: '#ffffff', avg: '#c9b28f', r: .8, t: 'sign', own: 1 }
   };
 
@@ -269,14 +269,60 @@ const HOUSE = (() => {
   const pot = (x, y, z, r, h, mat = 'pot') => { lathe(mat, x, y, z, [[0, 0], [r * .7, 0], [r, h * .92], [r * 1.08, h * .92], [r * 1.08, h], [r * .92, h], [r * .9, h * .88], [0, h * .88]]); cyl('soil', x, y + h * .84, z, y + h * .9, r * .88); };
   function coconut(x, z, h, lean) { const y = -1.5; let px = x, pz = z; for (let i = 0; i < 12; i++) { const t = (i + 1) / 12, nx = x + lean * t * t, ny = y + h * t; rod('bark', [px, y + h * i / 12, pz], [nx, ny + .08, pz], .5 - .2 * t, 9); px = nx; } for (let i = 0; i < 17; i++) { const d = i * 2.4, L = rnd(8.5, 11), u = rnd(.2, 1.15), q = t => [px + Math.cos(d) * L * t * Math.cos(u * (1 - t * .5)), y + h + L * (Math.sin(u) * t - .62 * t * t), pz + Math.sin(d) * L * t * Math.cos(u * (1 - t * .5))]; for (let k = 0; k < 6; k++) rod('leaf2', q(k / 6), q((k + 1) / 6), .07, 3); for (let k = 2; k < 17; k++) for (const e of [-1, 1]) leafy(k % 2 ? 'leaf' : 'leaf3', ...q(k / 16), 2.7 - Math.abs(k - 7) * .16, .3, d + e * .95, .1, 1); } for (let i = 0; i < 7; i++) ball('leaf2', px + Math.cos(i) * .7, y + h - .7, pz + Math.sin(i) * .7, .45, 1.15, 8); }
   function lampBrass(x, y, z, s = 1) { lathe('brass', x, y, z, [[0, 0], [.42, 0], [.42, .06], [.3, .14], [.1, .22], [.07, .5], [.14, .56], [.07, .62], [.06, 1.3], [.13, 1.36], [.06, 1.42], [.06, 1.7], [.2, 1.78], [.36, 1.92], [.38, 1.96], [.1, 1.9], [.05, 2.05], [.07, 2.2], [0, 2.4]].map(p => [p[0] * s, p[1] * s]), 18); for (let i = 0; i < 5; i++) { const d = i * PI * .4; const g = new THREE.ConeGeometry(.035 * s, .15 * s, 6); g.translate(x + Math.cos(d) * .32 * s, y + 2.04 * s, z + Math.sin(d) * .32 * s); add('flame', g); } }
-  function car(paint) { // nose toward local +z, centred
-    const ex = (mat, pts, w, y) => { const s = new THREE.Shape(); s.moveTo(...pts[0]); s.splineThru(pts.slice(1).map(p => new THREE.Vector2(...p))); const g = new THREE.ExtrudeGeometry(s, { depth: w - .5, bevelEnabled: true, bevelSize: .22, bevelThickness: .25, bevelSegments: 4, curveSegments: 24 }); g.translate(0, 0, -(w - .5) / 2); g.rotateY(-PI / 2); add(mat, g); };
-    ex(paint, [[-6.6, .9], [-6.75, 1.6], [-6.6, 2.7], [-5.6, 3.05], [-2, 3.05], [2.4, 3.0], [5.2, 2.65], [6.6, 2.1], [6.8, 1.3], [6.4, .75], [0, .7], [-6.2, .75]], 5.7);
-    ex('glassDark', [[-5.6, 2.95], [-4.4, 4.25], [-2.6, 4.72], [-.4, 4.72], [1.2, 4.2], [3, 3.0], [0, 2.9], [-5, 2.9]], 4.9);
-    rbox(paint, -2.15, 4.55, -3.9, 2.15, 4.92, .35, .16); for (const s of [-1, 1]) { tilt(s * 2.3, 3, 2.75, -.93, 0, 0, () => box(paint, -.09, -.1, -.1, .09, 2.35, .12)); box(paint, s * 2.42 - .06, 2.9, -1.35, s * 2.42 + .06, 4.6, -1.05); rbox(paint, s * 2.95 - .28, 3.0, 1.55, s * 2.95 + .28, 3.4, 1.95, .12); rbox('glow', s * 2 - .55, 1.95, 6.3, s * 2 + .55, 2.3, 6.98, .1); rbox('tail', s * 2 - .65, 2.05, -7.03, s * 2 + .65, 2.42, -6.4, .1); }
-    rbox('black', -1.5, 1.15, 6.5, 1.5, 1.75, 7.1, .08); rbox('white', -.8, 1.28, 6.9, .8, 1.6, 7.14, .02); rbox('black', -2.5, .8, -7.06, 2.5, 1.3, -6.4, .1); rbox('white', -.8, 1.5, -7.06, .8, 1.85, -6.8, .02); box('steel', -1, 1.98, -7.03, 1, 2.06, -6.8);
-    for (const [x, z] of [[-1, 4.2], [1, 4.2], [-1, -4.2], [1, -4.2]]) { const g = new THREE.CylinderGeometry(1.08, 1.08, .75, 26); g.rotateZ(PI / 2); g.translate(x * 2.62, 1.08, z); add('tyre', g); const k = new THREE.CylinderGeometry(.72, .72, .8, 5); k.rotateZ(PI / 2); k.translate(x * 2.62, 1.08, z); add('steel', k); }
-    blk(-3, -7, 3, 7, -1.5, 3);
+  // ---------- the family's two cars at true size: one smooth shell each, with windows, lamps, grille and door lines drawn from photos (carTex in app.js uses the same feet) ----------
+  // k: line through [z, value] points, front to rear
+  const line = pts => { const n = pts.length, d = [], m = []; for (let i = 0; i < n - 1; i++) d.push((pts[i + 1][1] - pts[i][1]) / (pts[i + 1][0] - pts[i][0])); for (let i = 0; i < n; i++) m.push(i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i])); const up = pts[0][0] < pts[n - 1][0]; return x => { let i = 0; while (i < n - 2 && (up ? x > pts[i + 1][0] : x < pts[i + 1][0])) i++; const h = pts[i + 1][0] - pts[i][0], t = Math.max(0, Math.min(1, (x - pts[i][0]) / h)), a = t * t * (3 - 2 * t), b = t * (1 - t); return pts[i][1] * (1 - a) + pts[i + 1][1] * a + h * b * ((1 - t) * m[i] - t * m[i + 1]); }; };
+  const CARS = {
+    curvv: { mat: 'carCurvv', half: 2.95, ax: [4.3, -4.1], r: 1.138, bow: [.5, .3], pull: [.3, .24], len: [1.9, 1.3], alloy: 'curvv',
+      nose: line([[.6, 6.62], [.95, 6.95], [1.3, 7.05], [1.8, 7.07], [2.4, 6.98], [2.8, 6.9], [3.0, 6.78], [3.12, 6.55]]), back: line([[.6, -6.6], [1.1, -6.95], [1.9, -7.07], [2.5, -7.0], [3.2, -6.78], [3.7, -6.86], [3.95, -6.8]]),
+      low: line([[7, .72], [5.6, .74], [3, .8], [-3, .82], [-5.4, .92], [-7, 1.02]]), belt: line([[6.6, 3.1], [6.02, 3.12], [5.1, 3.44], [3.6, 3.74], [2, 3.8], [0, 3.88], [-2, 3.97], [-4.6, 4.05], [-5.8, 4.02], [-6.9, 3.92]]),
+      roof: line([[6.05, 3.08], [3.75, 3.72], [3.4, 3.86], [2.2, 4.5], [1, 5.0], [0, 5.16], [-1.2, 5.24], [-2.4, 5.18], [-3.4, 5.02], [-4.6, 4.65], [-5.8, 4.18], [-6.45, 3.9], [-6.9, 3.8]]), rail: line([[6.6, 2.72], [3.7, 2.72], [3.2, 2.62], [1, 2.16], [-1, 2.08], [-3.4, 2.1], [-4.8, 2.28], [-6, 2.6], [-6.9, 2.72]]), crown: line([[6.7, 0], [5.5, .1], [3.6, .16], [1, .16], [-3, .14], [-5.8, .1], [-6.8, 0]]) },
+    city: { mat: 'carCity', half: 2.85, ax: [4.36, -4.17], r: 1.0, bow: [.75, .4], pull: [.36, .26], len: [2.3, 1.6], alloy: 'city',
+      nose: line([[.55, 7.2], [.8, 7.46], [1.1, 7.5], [1.6, 7.48], [2.1, 7.4], [2.42, 7.28], [2.56, 7.05]]), back: line([[.6, -7.0], [1.1, -7.35], [1.9, -7.5], [2.6, -7.42], [3.2, -7.2], [3.55, -7.05], [3.68, -6.95]]),
+      low: line([[7.4, .6], [5.6, .62], [3, .64], [-3, .66], [-5.4, .76], [-7.4, .95]]), belt: line([[7.1, 2.56], [6.28, 2.58], [5.3, 2.88], [3.5, 3.22], [2, 3.34], [0, 3.42], [-3, 3.52], [-5, 3.58], [-7, 3.66]]),
+      roof: line([[6.3, 2.54], [3.6, 3.2], [3.2, 3.38], [2.2, 3.9], [.9, 4.48], [0, 4.68], [-1.1, 4.76], [-2.2, 4.7], [-3.2, 4.52], [-4.2, 4.2], [-5.2, 3.8], [-5.8, 3.62], [-7, 3.55]]), rail: line([[7.1, 2.62], [3.5, 2.62], [3, 2.5], [.9, 2.02], [-1, 1.95], [-3, 2.0], [-4.3, 2.18], [-5.6, 2.5], [-7, 2.6]]), crown: line([[7.2, 0], [6, .14], [3.5, .18], [1, .15], [-3, .15], [-5.6, .08], [-7, 0]]) } };
+  function car(kind) { // nose toward local +z, centred
+    const C = CARS[kind], F = C.nose(9), B = C.back(9), mix = (a, b, t) => a + (b - a) * t, pos = [], uv = [], tri = [];
+    const side = [[0, .93], [.12, .975], [.3, .995], [.52, 1], [.78, .985], [.92, .962], [1, .93]], sx = line(side), beltK = .93;
+    const zAt = (y, t, u = 1) => mix(C.nose(y) - C.bow[0] * Math.abs(u) ** 2.4, C.back(y) + C.bow[1] * Math.abs(u) ** 2.4, t);
+    const width = z => { const a = Math.max(0, 1 - (F - z) / C.len[0]), b = Math.max(0, 1 - (z - B) / C.len[1]); return C.half * (1 - C.pull[0] * .5 * a ** 2.2 - C.pull[1] * .5 * b ** 2.2); };
+    const skin = (s, t, v) => { // side: v 0 sill, 1 window line, 2 roof rail
+      const z0 = mix(F - C.bow[0], B + C.bow[1], t), w = width(z0), yb = C.belt(z0); let x, y;
+      if (v <= 1) { y = mix(C.low(z0), yb, v); x = w * sx(v); const d = C.ax.map(a => Math.hypot(z0 - a, y - C.r)), k = Math.min(...d); if (v < .9) x += .07 * Math.max(0, 1 - Math.abs(k - C.r * 1.2) / .55); } else { const q = v - 1, R = Math.max(yb, C.roof(z0)), top = Math.min(w * beltK, C.rail(z0)); y = mix(yb, R, q); x = mix(w * beltK, top, q ** 1.25); }
+      return [s * x, y, zAt(Math.min(y, yb), t)]; };
+    const lid = (t, u) => { const p = skin(1, t, 2), z0 = mix(F - C.bow[0], B + C.bow[1], t); return [p[0] * u, p[1] + C.crown(z0) * Math.min(1, t * 9, (1 - t) * 9) * (1 - Math.abs(u) ** 2.6), zAt(C.belt(z0), t, u)]; };
+    const cap = (e, u, v) => { const z0 = e ? B + C.bow[1] : F - C.bow[0], p = skin(1, e, v); return [p[0] * u, p[1], zAt(p[1], e, u)]; };
+    const UV = { side: p => [(8 - p[2]) / 16, 1 - (5.6 - p[1]) / 16], lid: p => [(8 - p[2]) / 16, 1 - (370 + (3.1 - Math.abs(p[0])) * 64) / 1024], front: p => [(p[0] + 3.1) * 82 / 1024, 1 - (580 + (4.2 - p[1]) * 82) / 1024], rear: p => [(512 + (3.1 - p[0]) * 82) / 1024, 1 - (580 + (4.2 - p[1]) * 82) / 1024] };
+    const grid = (na, nb, fn, map) => { const o = pos.length; for (let i = 0; i <= na; i++) for (let j = 0; j <= nb; j++) { const p = fn(i / na, j / nb); pos.push(p); uv.push(map(p)); } for (let i = 0; i < na; i++) for (let j = 0; j < nb; j++) { const a = o + i * (nb + 1) + j, b = a + nb + 1; tri.push([a, b, b + 1], [a, b + 1, a + 1]); } };
+    for (const s of [-1, 1]) grid(72, 24, (t, v) => skin(s, t, v < .625 ? v / .625 : 1 + (v - .625) / .375), UV.side);
+    grid(72, 20, (t, v) => lid(t, v * 2 - 1), UV.lid); grid(20, 15, (u, v) => cap(0, u * 2 - 1, v), UV.front); grid(20, 15, (u, v) => cap(1, u * 2 - 1, v), UV.rear);
+    const sum = {}, id = p => p.map(q => Math.round(q * 400)).join(), P = [], N = [], U = [], ok = [];
+    for (const t of tri) { const [a, b, c] = t.map(i => new V3(...pos[i])), n = b.clone().sub(a).cross(c.clone().sub(a)); if (n.length() < 1e-5) continue; const m = a.clone().add(b).add(c).divideScalar(3); if (n.x * m.x * .6 + n.y * (m.y - 2.4) + n.z * m.z * .25 < 0) { [t[1], t[2]] = [t[2], t[1]]; n.negate(); } ok.push(t); for (const i of t) (sum[id(pos[i])] ||= new V3()).add(n); }
+    for (const t of ok) for (const i of t) { P.push(...pos[i]); N.push(...sum[id(pos[i])].clone().normalize().toArray()); U.push(...uv[i]); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); add(C.mat, g);
+    // strip of light or metal lying on the shell: pts are [u, v] on one end, w its height
+    const strip = (mat, e, pts, w, out = .015) => { const q = [], T = e ? -1 : 1, sel = (u, y) => { let v = .5; const z0 = e ? B + C.bow[1] : F - C.bow[0], lo = C.low(z0), hi = C.belt(z0); v = (y - lo) / (hi - lo); const p = cap(e, u, Math.min(1, v)); return [p[0], y, p[2] + T * out]; }; for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < 6; k++) { const at1 = f => { const u = mix(pts[i][0], pts[i + 1][0], f), y = mix(pts[i][1], pts[i + 1][1], f); return [sel(u, y - w / 2), sel(u, y + w / 2)]; }, [a, b] = at1(k / 6), [c, d] = at1((k + 1) / 6); T > 0 ? q.push(...a, ...c, ...d, ...a, ...d, ...b) : q.push(...a, ...d, ...c, ...a, ...b, ...d); } const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(q, 3)); h.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(q.length / 3 * 2).fill(0), 2)); h.computeVertexNormals(); add(mat, h); };
+    // wheels: rounded tyre, dark dish and cut alloy blades; dark lining inside the arches
+    const W = C.half, R = C.r, rim = R * .77;
+    for (const z of C.ax) for (const s of [-1, 1]) {
+      const lin = new THREE.CylinderGeometry(R * 1.2, R * 1.2, 1.1, 24, 1, true); lin.rotateZ(PI / 2); lin.translate(s * (W - .62), R + .04, z); add('well', lin);
+      tilt(s * (W - .03), R, z, 0, 0, -s * PI / 2, () => { lathe('tyre', 0, 0, 0, [[rim, -.72], [R - .1, -.72], [R - .02, -.66], [R, -.55], [R, -.17], [R - .03, -.07], [R - .12, 0], [rim, -.03]], 36); lathe('wheelD', 0, 0, 0, [[0, -.16], [rim * .5, -.17], [rim * .93, -.2], [rim * .95, -.03], [rim * 1.01, -.02]], 36);
+        const blade = (mat, pts, a, h) => { const S = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0] * rim, p[1] * rim))), e = new THREE.ExtrudeGeometry(S, { depth: h, bevelEnabled: false }); e.rotateX(-PI / 2); e.rotateY(a); e.translate(0, -.15, 0); add(mat, e); };
+        if (C.alloy === 'curvv') for (let i = 0; i < 6; i++) { const a = i * PI / 3; blade('wheelD', [[.12, -.12], [.5, -.3], [.93, -.12], [.9, .2], [.45, .1]], a, .1); blade('alloy', [[.5, -.3], [.93, -.12], [.91, -.02], [.56, -.22]], a, .115); blade('alloy', [[.86, .0], [.93, .02], [.8, .48], [.74, .44]], a, .1); }
+        else for (let i = 0; i < 10; i++) { const a = i * PI / 5; blade('alloy', [[.14, -.045], [.93, -.1], [.93, .06], [.14, .045]], a, .1); blade('wheelD', [[.3, .035], [.93, .06], [.93, .1], [.3, .055]], a, .1); }
+        cyl('wheelD', 0, -.16, 0, -.03, rim * .17, rim * .15, 16); cyl('alloy', 0, -.03, 0, -.025, rim * .09, rim * .09, 12); }); }
+    box('well', -W + 1.1, .62, B + .9, W - 1.1, 2.3, F - .9);
+    if (kind === 'curvv') {
+      strip('drl', 0, [[-.93, 3.02], [-.6, 2.9], [0, 2.87], [.6, 2.9], [.93, 3.02]], .085); strip('drl', 0, [[-.93, 2.985], [-.64, 2.87]], .09); strip('drl', 0, [[.64, 2.87], [.93, 2.985]], .09); strip('tailG', 1, [[-.95, 3.4], [-.82, 3.66], [0, 3.72], [.82, 3.66], [.95, 3.4]], .1);
+      for (const s of [-1, 1]) strip('lamp', 0, [[s > 0 ? .8 : -.88, 2.2], [s > 0 ? .88 : -.8, 2.2]], .16); strip('alloy', 0, [[-.62, .86], [-.55, .8], [.55, .8], [.62, .86]], .09, .05);
+      for (const s of [-1, 1]) { rbox('black', s * 3.12 - .3, 3.72, 2.32, s * 3.12 + .3, 4.12, 2.7, .13); box('black', s * 2.72 - .2, 3.7, 2.42, s * 2.72 + .2, 3.78, 2.6); }
+      rbox('black', -.04, 5.08, -3.5, .04, 5.36, -3.05, .03);
+    } else {
+      strip('chrome', 0, [[-.97, 2.5], [-.5, 2.44], [0, 2.42], [.5, 2.44], [.97, 2.5]], .11, .03); for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const u = .56 + i * .062, y = 2.2 + i * .022; strip('drl', 0, [[s > 0 ? u : -u - .045, y], [s > 0 ? u + .045 : -u, y]], .075); }
+      for (const s of [-1, 1]) { rbox('cityW', s * 2.95 - .3, 3.36, 2.2, s * 2.95 + .3, 3.74, 2.56, .14); box('black', s * 2.6 - .22, 3.3, 2.3, s * 2.6 + .22, 3.38, 2.48); for (const [z, y] of [[-.05, 2.92], [-3.15, 3.02]]) rbox('chrome', s * 2.83 - .06, y, z - .36, s * 2.83 + .08, y + .1, z + .36, .04); }
+      rbox('cityW', -2.1, 3.6, -7.0, 2.1, 3.77, -6.5, .04); rbox('cityW', -.05, 4.55, -3.5, .05, 4.84, -3.05, .04);
+    }
+    blk(-3, B, 3, F, -1.5, 3);
   }
   const frame = (w, h, y, mat = 'art') => { box('walnut', -w / 2 - .1, y - .1, 0, w / 2 + .1, y + h + .1, .1); pic(mat, 0, y + h / 2, .11, w, h); };
 
@@ -292,9 +338,9 @@ const HOUSE = (() => {
     const G = [-36.5, -21.5], S = [-15.9, -11.7]; cw(-39.6, G[0]); cw(G[1], S[0]); cw(S[1], 40.2);
     for (const z of [...G, ...S]) { box('cwall', -.65, -1.5, z - .65, .65, 5, z + .65); box('bgran', -.8, 5, z - .8, .8, 5.25, z + .8); rbox('glow', -.3, 5.25, z - .3, .3, 5.85, z + .3, .1); }
     const leaf = (z0, z1) => { box('iron', -.1, -1.25, z0, .1, -1.05, z1); box('iron', -.1, 3.9, z0, .1, 4.1, z1); for (const z of [z0, z1 - .2]) box('iron', -.1, -1.25, z, .1, 4.1, z + .2); for (let y = -.85; y < 3.7; y += .62) box('walnut', -.06, y, z0 + .2, .06, y + .44, z1 - .2); };
-    leaf(G[0] + .75, (G[0] + G[1]) / 2 - .05); leaf((G[0] + G[1]) / 2 + .05, G[1] - .75);
+    at(-.3, G[0] + .8, -PI / 2, () => leaf(0, 6.7)); at(-.3, G[1] - .8, -PI / 2, () => leaf(0, 6.7)); // car gate stands open, so the two cars are seen from the road
     at(-.3, S[1] - .7, -PI / 2, () => leaf(0, 2.75)); // small gate stands open
-    for (const [a, b] of [[-40, S[0] + .65], [S[1] - .65, 40.3]]) for (let z = a; z < b - .01; z += Math.min(4, b - z)) blk(-.4, z, .4, Math.min(z + 4, b), -1.5, 4);
+    for (const [a, b] of [[-40, G[0] + .65], [G[1] - .65, S[0] + .65], [S[1] - .65, 40.3]]) for (let z = a; z < b - .01; z += Math.min(4, b - z)) blk(-.4, z, .4, Math.min(z + 4, b), -1.5, 4);
     at(-.68, S[0], -PI / 2, () => pic('sign', 0, 3, 0, 1.1, .7)); at(.68, S[0], PI / 2, () => pic('sign', 0, 3, 0, 1.1, .7));
   });
   at(32.3, -6.35, Math.atan2(1.07, 70.05) * -1, () => { box('cwall', -35, -1.5, -.3, 34.6, 3.6, 0); box('bgran', -35, 3.6, -.4, 34.6, 3.8, .1); }); blocks.push([-3, -7.2, 67, -6.0, -1.5, 4]);
@@ -415,7 +461,7 @@ const HOUSE = (() => {
   for (const [a, b, c, d] of [[12.62, 12.93, .75, 8.88], [17.32, 17.63, .75, 8.88], [12.93, 17.32, 8.57, 8.88], [12.93, 17.32, .75, .93]]) box('walnut', a, c, 40.05, b, d, 40.12); for (const [a, b, c, d] of [[12.93, 13.0, .93, 8.57], [17.25, 17.32, .93, 8.57], [13.0, 17.25, 8.5, 8.57], [13.0, 17.25, .93, 1.0]]) box('walnut', a, c, 39.78, b, d, 39.9); box('warm', 12.95, 8.53, 39.55, 17.3, 8.57, 39.72);
 
   // ================= CAR PORCH, WASH, OUTER TOILET =================
-  at(31, 0, PI / -2, () => { car('carA'); }, -1); at(31, 10.6, PI / -2, () => { car('carB'); }, -1);
+  at(31, 0, PI / 2, () => car('city'), -1); at(31, 10.6, PI / 2, () => car('curvv'), -1); // noses toward the car gate
   at(2.8, 6.6, PI, () => { rbox('white', -1.1, -1, .1, 1.1, 1.9, 2.1, .06); const g = new THREE.CylinderGeometry(.68, .68, .08, 28); g.rotateX(PI / 2); g.translate(0, .45, 2.12); add('steel', g); const k = new THREE.CylinderGeometry(.54, .54, .1, 28); k.rotateX(PI / 2); k.translate(0, .45, 2.13); add('glassDark', k); blk(-1.1, 0, 1.1, 2.1, -1, 2); });
   at(8, .78, 0, wc); at(7.6, 6.72, PI, () => vanity(1.8)); at(11.72, 2.6, -PI / 2, shower); flat('wetTile', 9.23, .78, 11.72, 6.72, .015); box('granite', 9.07, 0, .75, 9.33, .16, 6.75); box('glass', 9.17, .16, .78, 9.23, 6.8, 4); for (const [a, b, y0, y1] of [[.78, 4, 6.8, 6.92], [.78, 4, .16, .26], [.78, .88, .16, 6.9], [3.9, 4, .16, 6.9]]) box('iron', 9.15, y0, a, 9.25, y1, b); blocks.push([9.1, .78, 9.3, 4, 0, 7]);
   light(20, 1, 34); light(20, 11, 34); light(38, 1, 34); light(38, 11, 34); light(6, -3, 14); light(8.5, 4, 14);
@@ -629,7 +675,7 @@ const HOUSE = (() => {
   // ---------- rooms for the menu ----------  view: x, z, look at x, y, z
   const rooms = [
     { id: 'gate', n: 'Road and gates', d: 'Car gate at the north-east corner, small gate facing the main door', v: [78.5, 16, 40, 4.6, 16.5], b: [60, -40, 120, 110] },
-    { id: 'parking', n: 'Car parking', d: "35'6\" x 22'3\", dark grey tile with black granite border", v: [56, 14.5, 30, 1.5, 2], b: [12.5, -6, 60, 16.5] },
+    { id: 'parking', n: 'Car parking', d: "35'6\" x 22'3\", Honda City and Tata Curvv EV at true size", v: [45, 5.3, 33, 1.5, 5.3], b: [12.5, -6, 60, 16.5] },
     { id: 'sitout', n: 'Sit-out', d: "17' x 8', two old-style chairs, window 4' x 6', white floor with black granite steps", v: [51.6, 27.4, 38, 2, 24.2], b: [35.25, 16.5, 48, 35] },
     { id: 'front', n: 'Front yard', d: 'Open to the sky, from the gates to the pillars', v: [63.4, 14.6, 49, 4, 33], b: [48, 16.5, 60, 38] },
     { id: 'hall', n: 'Hall', d: "22' x 17', three walnut wood sofas, plain white wall with frames and a clock", v: [32.3, 19.4, 18, 2.6, 30.5], b: [12.5, 17.25, 35.2, 34.6] },
