@@ -169,6 +169,11 @@
     const line = (dx, dy, w, col) => { x.save(); x.translate(dx, dy); x.lineCap = 'round'; x.lineWidth = w; x.strokeStyle = col; x.stroke(P); x.restore(); };
     line(5, 5, 17, 'rgba(84,66,50,.16)'); line(4, 4, 13, 'rgba(84,66,50,.3)'); line(0, 0, 11, '#ddd5ca'); line(-1, -1, 8, '#f4f0ea'); line(-1.5, -1.5, 4, '#ffffff');
   }, 1530);
+  TEX.mist = () => mk(256, (x, n) => { x.clearRect(0, 0, n, n); for (let i = 0; i < 26; i++) { const a = rnd(6.3), d = rnd(60), u = n / 2 + Math.cos(a) * d, v = n / 2 + Math.sin(a) * d, r = rnd(30, 62), g = x.createRadialGradient(u, v, 0, u, v, r); g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, n, n); } });
+  // yoga room: line lotus on cream, for the round wall panel
+  TEX.lotus = () => mk(1024, (x, n) => { x.fillStyle = '#e9dfd0'; x.fillRect(0, 0, n, n); x.translate(n / 2, n * .6); x.lineCap = x.lineJoin = 'round'; const petal = (r, L, w, f) => { x.save(); x.rotate(r); x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(-w, -L * .35, -w * .8, -L * .72, 0, -L); x.bezierCurveTo(w * .8, -L * .72, w, -L * .35, 0, 0); x.fillStyle = f; x.fill(); x.strokeStyle = '#7a4e31'; x.lineWidth = 9; x.stroke(); x.beginPath(); x.moveTo(0, -L * .12); x.lineTo(0, -L * .7); x.lineWidth = 3.5; x.stroke(); x.restore(); };
+    for (const [r, L, w, f] of [[1.32, 330, 78, '#dcc7ab'], [.98, 340, 86, '#e3d2ba'], [.56, 335, 92, '#dcc7ab'], [.27, 330, 88, '#e7d8c2']]) for (const s of [-1, 1]) petal(s * r, L, w, f); petal(0, 325, 92, '#f1e6d6');
+    x.strokeStyle = '#7a4e31'; for (const [w, y, q] of [[250, 46, 9], [170, 78, 7], [90, 108, 5]]) { x.lineWidth = q; x.beginPath(); x.moveTo(-w, y); x.quadraticCurveTo(0, y + 26, w, y); x.stroke(); } x.fillStyle = '#b9824e'; for (let i = -3; i < 4; i++) { x.beginPath(); x.arc(i * 62, -400 + Math.abs(i) * Math.abs(i) * 9, i ? 9 : 14, 0, 7); x.fill(); } });
   let murugan = null; // photo for the pooja room glass, loaded in start(); plain milky glass if it does not arrive
   TEX.murugan = () => { const c = document.createElement('canvas'); c.width = 860; c.height = 1496; const x = c.getContext('2d'); x.fillStyle = '#c3cac8'; x.fillRect(0, 0, 860, 1496); if (murugan) x.drawImage(murugan, 0, 0, 860, 1496); return c; };
   const small = c => { const top = LITE ? 512 : 1024, k = touch || LITE ? Math.min(1, Math.max(.5, 512 / c.width), top / Math.max(c.width, c.height)) : 1; if (k === 1) return c; const q = document.createElement('canvas'); q.width = Math.round(c.width * k); q.height = Math.round(c.height * k); const x = q.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, q.width, q.height); c.width = c.height = 0; return q; };
@@ -302,9 +307,9 @@
   // ---------- start ----------
   const say = (t, p) => { $('step').textContent = t; $('load').style.width = p + '%'; }, wait = () => new Promise(r => setTimeout(r, 30));
   async function start() {
-    say('Loading the light', 25); const res = await fetch('/home/test/light.png?v=t11'); if (!res.ok) throw new Error('light.png ' + res.status); const im = new Image(); im.src = URL.createObjectURL(await res.blob()); await Promise.all([im.decode(), document.fonts?.load('700 60px "Hind Madurai"', 'ஓம்').catch(() => 0)]);
+    say('Loading the light', 25); const res = await fetch('/home/test/light.png?v=t12'); if (!res.ok) throw new Error('light.png ' + res.status); const im = new Image(); im.src = URL.createObjectURL(await res.blob()); await Promise.all([im.decode(), document.fonts?.load('700 60px "Hind Madurai"', 'ஓம்').catch(() => 0)]);
     const v = new T.Texture(im); v.flipY = false; v.generateMipmaps = false; v.minFilter = v.magFilter = T.LinearFilter; v.encoding = T.LinearEncoding; v.needsUpdate = true; U.uVol.value = v;
-    try { const f = await fetch('/home/test/murugan.jpg?v=t11'); if (f.ok) { const p = new Image(); p.src = URL.createObjectURL(await f.blob()); await p.decode(); murugan = p; } } catch { }
+    try { const f = await fetch('/home/test/murugan.jpg?v=t12'); if (f.ok) { const p = new Image(); p.src = URL.createObjectURL(await f.blob()); await p.decode(); murugan = p; } } catch { }
     say('Building the rooms', 50); await wait(); drawBase(); build(); size(); say('Laying tiles and furniture', 75); await wait();
     for (const m of Object.values(mats)) if (m.map) { R.initTexture(m.map); await wait(); alive(); } // one picture at a time, so a small device is not asked for everything at once
     R.shadowMap.needsUpdate = true; if (!LITE) { makeEnv(); alive(); } say('Opening the gate', 95); await wait(); place(HOUSE.rooms[0].v); show('gate'); setMode('walk'); draw(); alive(); document.body.classList.add('ready'); requestAnimationFrame(tick);
