@@ -349,7 +349,7 @@
   // ---------- evening: a second light picture, dusk sky, lamps on ----------
   const vols = []; let busy = false;
   const volume = async f => { const res = await fetch(f); if (!res.ok) throw new Error('light ' + res.status); const im = new Image(); im.src = URL.createObjectURL(await res.blob()); await im.decode(); const v = new T.Texture(im); v.flipY = false; v.generateMipmaps = false; v.minFilter = v.magFilter = T.LinearFilter; v.encoding = T.LinearEncoding; v.needsUpdate = true; return v; };
-  async function evening(on) { if (busy) return; busy = true; const b = $('eve'); try { if (on && !vols[1]) { b.textContent = 'Loading'; vols[1] = await volume('/home/test/light-evening.png?v=t14'); } U.uVol.value = vols[on ? 1 : 0]; U.uNight.value = on ? 1 : 0; U.uFall.value = on ? .16 : 1; sun.color.setRGB(...(on ? [.05, .055, .1] : [2.5, 2.32, 2.05])); if (env) makeEnv(); dirty = 3; } catch { $('hint').textContent = 'The evening light did not load. Please try again.'; } b.textContent = U.uNight.value ? 'Day light' : 'Evening'; b.setAttribute('aria-pressed', !!U.uNight.value); busy = false; }
+  async function evening(on) { if (busy) return; busy = true; const b = $('eve'); try { if (on && !vols[1]) { b.textContent = 'Loading'; vols[1] = await volume('/home/test/light-evening.png?v=t15'); } U.uVol.value = vols[on ? 1 : 0]; U.uNight.value = on ? 1 : 0; U.uFall.value = on ? .16 : 1; sun.color.setRGB(...(on ? [.05, .055, .1] : [2.5, 2.32, 2.05])); if (env) makeEnv(); dirty = 3; } catch { $('hint').textContent = 'The evening light did not load. Please try again.'; } b.textContent = U.uNight.value ? 'Day light' : 'Evening'; b.setAttribute('aria-pressed', !!U.uNight.value); busy = false; }
   $('eve').onclick = () => evening(!U.uNight.value);
 
   // ---------- frame ----------
@@ -366,8 +366,8 @@
   const say = (t, p) => { $('step').textContent = t; $('load').style.width = p + '%'; }, wait = () => new Promise(r => setTimeout(r, 30));
   async function start() {
     say('Loading the light', 25); await document.fonts?.load('700 60px "Hind Madurai"', 'ஓம்').catch(() => 0);
-    U.uVol.value = vols[0] = await volume('/home/test/light.png?v=t14');
-    try { const f = await fetch('/home/test/murugan.jpg?v=t14'); if (f.ok) { const p = new Image(); p.src = URL.createObjectURL(await f.blob()); await p.decode(); murugan = p; } } catch { }
+    U.uVol.value = vols[0] = await volume('/home/test/light.png?v=t15');
+    try { const f = await fetch('/home/test/murugan.jpg?v=t15'); if (f.ok) { const p = new Image(); p.src = URL.createObjectURL(await f.blob()); await p.decode(); murugan = p; } } catch { }
     say('Building the rooms', 50); await wait(); drawBase(); build(); buildDoors(); size(); say('Laying tiles and furniture', 75); await wait();
     for (const m of Object.values(mats)) if (m.map) { R.initTexture(m.map); await wait(); alive(); } // one picture at a time, so a small device is not asked for everything at once
     R.shadowMap.needsUpdate = true; if (!LITE) { makeEnv(); alive(); } say('Opening the gate', 95); await wait(); const ask = new URLSearchParams(location.search), first = HOUSE.rooms.find(r => r.id === ask.get('room')) || HOUSE.rooms[0]; place(first.v); setMode('walk'); show(first.id); if (ask.has('evening')) await evening(true); draw(); alive(); document.body.classList.add('ready'); requestAnimationFrame(tick);
