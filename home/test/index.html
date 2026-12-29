@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Home plan - Test</title>
-<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="A 3D walkthrough of a two-floor house, built from its 2D plan. A person can play a guided tour from the road gate through every room, walk freely by dragging and tapping, jump to a room by name, climb the stair, or look down on each floor with the roof off. White walls, walnut doors and warm lighting. Also called a virtual house tour, 3D floor plan or interior walkthrough.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Madurai:wght@400;500;600;700&display=swap">
 <style>
@@ -19,16 +19,19 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Hind Madurai"
 #dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);padding:10px 16px 12px;display:grid;gap:8px}
 #act{display:flex;gap:8px;align-items:center}#hint{margin:0 0 0 8px;font-size:15px;color:var(--soft)}
 button{font:600 16px/1 "Hind Madurai",system-ui,sans-serif;color:var(--ink);background:var(--chip);border:0;border-radius:4px;min-height:44px;padding:2px 16px 0;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+#act a{font-weight:600;color:var(--ink);background:var(--chip);border-radius:4px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:2px 16px 0;text-decoration:none;white-space:nowrap}#act a:hover{background:var(--line)}#act a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 button:hover{background:var(--line)}button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#trip{display:none;gap:10px;align-items:center}.trip #trip{display:flex}#seek{flex:1;height:44px;margin:0;accent-color:var(--red);touch-action:pan-y}#count{font-size:15px;color:var(--soft);white-space:nowrap}#next{background:var(--red);color:#fff}
+#rooms .new{border-color:var(--red)}#rooms .new i{font-style:normal;font-weight:700;color:var(--red);margin-right:6px}#rooms .new[aria-current=true] i{color:inherit}
 #tour{background:var(--red);color:#fff;min-width:132px}#rooms{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;position:relative;margin:0 -16px;padding:0 16px}#rooms::-webkit-scrollbar{display:none}
 #rooms button{flex:none;font-weight:500;background:transparent;border:1px solid var(--line)}#rooms button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#pad{position:fixed;right:16px;bottom:138px;display:grid;grid-template-columns:repeat(3,52px);gap:6px;touch-action:none}
+body.trip #pad{bottom:190px}#pad{position:fixed;right:16px;bottom:138px;display:grid;grid-template-columns:repeat(3,52px);gap:6px;touch-action:none}
 #pad button{height:52px;padding:0;background:var(--bg);display:grid;place-items:center;touch-action:none}#pad svg{width:24px;height:24px;fill:var(--ink)}#pad [data-k=f]{grid-column:2}#pad [data-k=l]{grid-column:1}
 body[data-mode=tour] #pad,body[data-mode=top] #pad{display:none}
 #start{position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;gap:14px;padding:24px;text-align:center;transition:opacity .5s}
 #start h2{margin:0;font-size:clamp(32px,7vw,52px);line-height:1.05}#start p{margin:0;color:var(--soft)}#start div{height:4px;background:var(--line);width:min(320px,80vw);margin:auto}#load{display:block;height:4px;width:8%;background:var(--red);transition:width .3s}
 .ready #start{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
-@media(max-width:640px){#hint{display:none}#card{left:10px;top:10px;padding:10px 12px 9px;max-width:calc(100vw - 128px)}#card h1{font-size:20px}#card p{font-size:14px}#map{width:94px;right:10px;top:10px}#act button{flex:1;padding-inline:6px}#tour{min-width:0}#pad{right:10px}}
+@media(max-width:640px){#hint{display:none}#card{left:10px;top:10px;padding:10px 12px 9px;max-width:calc(100vw - 128px)}#card h1{font-size:20px}#card p{font-size:14px}#map{width:94px;right:10px;top:10px}#act{overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}#act button,#act a{flex:1 0 auto;padding-inline:11px}#tour{min-width:0}#pad{right:10px}}
 @media(max-height:480px){#map{width:84px}#pad{bottom:128px;grid-template-columns:repeat(3,44px)}#pad button{height:44px}#hint{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -36,9 +39,9 @@ body[data-mode=tour] #pad,body[data-mode=top] #pad{display:none}
 <section id="card" aria-live="polite"><h1 id="name">Home plan</h1><p id="desc">Loading</p><i id="bar"></i></section>
 <canvas id="map" aria-label="Small plan. Tap a room to go there."></canvas>
 <div id="pad"><button data-k="f" aria-label="Walk forward"><svg viewBox="0 0 24 24"><path d="M12 5l8 11H4z"/></svg></button><button data-k="l" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M5 12l11-8v16z"/></svg></button><button data-k="b" aria-label="Walk back"><svg viewBox="0 0 24 24"><path d="M12 19L4 8h16z"/></svg></button><button data-k="r" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M19 12L8 4v16z"/></svg></button></div>
-<nav id="dock"><div id="act"><button id="tour">Start tour</button><button id="top" aria-pressed="false">View from top</button><button id="lvl">First floor</button><p id="hint">Drag to look around. Tap the floor to walk there.</p></div><div id="rooms"></div></nav>
+<nav id="dock"><div id="act"><button id="tour">Start tour</button><button id="top" aria-pressed="false">View from top</button><button id="lvl">First floor</button><button id="eve" aria-pressed="false">Evening</button><a href="/home/test/2d/">2D plan</a><a href="/home/test/photos/">Photos</a><p id="hint">Drag to look around. Tap the floor to walk there.</p></div><div id="trip"><button id="prev">Back</button><input id="seek" type="range" min="0" value="0" aria-label="Move along the tour"><span id="count"></span><button id="next">Next</button></div><div id="rooms"></div></nav>
 <div id="start"><h2>Home plan - Test</h2><p id="step">Opening the plan</p><div><i id="load"></i></div></div>
 <script src="/home/plan/three.min.js"></script>
-<script src="/home/test/house.js?v=t13"></script>
-<script src="/home/test/app.js?v=t13"></script>
+<script src="/home/test/house.js?v=t14"></script>
+<script src="/home/test/app.js?v=t14"></script>
 </body></html>
